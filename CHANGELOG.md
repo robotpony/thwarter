@@ -8,6 +8,7 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 
 ### Added
 
+- `design/MODEL_REQUIREMENTS.md`, REQ-LLM-1 to 31, a draft for Bruce's review: a configured model service (Ollama first) for rewriting rooms, writing rooms from outlines and drawing in edit mode, and for `## Improvise:` voice, outcome choices and `/peek` in play, with every log kept free of story and personal details. It takes over REQ-CON-19 to 21, and reverses REQ-CON-20's proposal that play never call a model (Bruce, 2026-12-02). `PLAN.md` › Phase 9 gains its authoring items and Phase 12 its play items.
 - `.githooks/pre-push`: runs `cargo test --locked` on each pushed commit in a throwaway worktree and refuses the push if it fails, in place of CI. Docs-only pushes skip it. On with `git config core.hooksPath .githooks` (`TESTING.md` › Before pushing).
 - `design/CONSOLE_REQUIREMENTS.md` › Quick menu (REQ-CON-63 to 68): a sidebar menu for where edit mode is, opened with Ctrl-Space or `/menu`, whose entries ask their questions at the bottom of the console and print the command they stood for (Bruce, 2026-11-25).
 - `design/CONTENT_FORMAT.md` › Example: a room with objects and states: a dark study with room states, local and global objects, a portrait whose action changes two things, a hidden safe and a heading on another thing's state, with its play-through. Checked against 0.94.0; `README.md` and `design/STATES.md` point to it.

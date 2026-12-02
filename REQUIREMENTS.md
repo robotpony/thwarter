@@ -50,6 +50,7 @@ Each component's requirements live in their own document, with one owner. A chan
 | CLI tools | `design/CLI_REQUIREMENTS.md` | REQ-CLI | thwarter coder |
 | Player commands, shared by every client | `design/PLAYER_COMMANDS.md` | REQ-PC | commander |
 | Console | `design/CONSOLE_REQUIREMENTS.md` | REQ-CON | thwarter console coder |
+| Language models, for authoring and play | `design/MODEL_REQUIREMENTS.md` | REQ-LLM | commander |
 
 ### 5.1 Configuration
 

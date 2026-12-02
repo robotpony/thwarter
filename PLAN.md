@@ -55,12 +55,17 @@ Every sentence the engine, play and the console write comes from a text table wi
 
 ## Phase 9 · Writing helpers
 
-AI tools for prose in edit mode. Done when an author can review and rewrite a room's prose from the console.
+AI tools for prose in edit mode, through a local Ollama first. Done when an author can review and rewrite a room's prose from the console.
 
-- [ ] Review the writing helper requirements with Bruce [console] (REQ-CON-13 to 21)
+- [ ] Review the model requirements with Bruce [commander] (`design/MODEL_REQUIREMENTS.md`)
+- [ ] Review the writing helper requirements with Bruce [console] (REQ-CON-13 to 18)
+- [ ] The models client, `[models]` config and a scripted fake for tests [coder] (REQ-LLM-1 to 7, 30)
+- [ ] Logs hold no story or personal details, the unknown-input log included, with a test [coder, console] (REQ-LLM-8 to 13, 31)
+- [ ] Rewrite a room and write one from an outline [console] (REQ-LLM-16 to 19)
+- [ ] Draw, with inline images and the viewer fallback [console, coder] (REQ-LLM-20, 28, 29)
 - [ ] Review, rewrite, flesh out and apply a style [console] (REQ-CON-13 to 17)
 - [ ] Styles as files in `world/styles/` [console, coder] (REQ-CON-18)
-- [ ] Turning helpers on per world, with the service and model shown [console] (REQ-CON-19, REQ-CON-21)
+- [ ] Turning helpers on per world, with the service and model shown [console] (REQ-CON-19, REQ-LLM-1, 4)
 
 ## Phase 10 · Authors and sharing
 
@@ -87,6 +92,14 @@ Built when authoring or play asks for them, most likely as console commands. Unt
 - [ ] Tag search, once designed with Bruce [console] (REQ-CF-30)
 - [ ] Response hints: which responses an object needs and could have [console] (`design/STATES.md` › Responses)
 - [ ] The quick menu's "add a reply", once response hints exist; its other entries are built (Bruce, 2026-11-25) [console] (`design/CONSOLE_REQUIREMENTS.md` › Quick menu, REQ-CON-68)
+
+## Phase 12 · Models in play
+
+Characters and objects improvise inside the author's limits, and players can peek. Done when a sample-world character voices and chooses with Ollama, and plays the same with models off.
+
+- [ ] `## Improvise:` sections, voice and fallback [coder] (REQ-LLM-14, 15, 21 to 23, 25, 26)
+- [ ] Choose from an author's outcome list [coder] (REQ-LLM-24)
+- [ ] `/peek` [console, coder] (REQ-LLM-27)
 
 ## Open questions
 
