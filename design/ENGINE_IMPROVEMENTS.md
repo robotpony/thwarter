@@ -135,6 +135,43 @@ Questions for review:
 
 Bruce, 2026-12-03: later, built on cards, scenes and storylines. Concept: a character with wants, in a scene, MAY act when a clock moves (REQ-ENG-66), choosing from an author's list the way `choose:` does (REQ-LLM-24), with an authored default when models are off. Specified once the three above are agreed.
 
+## Endings
+
+Bruce, 2026-12-03: how a game ends needs development. It MUST be state-based, and it needs clear examples before anything is built. No world is large enough yet to show what the built-ins or defaults should be, so none are specified.
+
+Sketches to test against a real world, not decisions:
+
+**The player's state.** The player is a character (`world/player.md`), so it can be a bundle with states. A state that ends the game says so, and its prose is the ending.
+
+```
+world/player/
+  index.md
+  escaped.md ........ ends: won
+  drowned.md ........ ends: lost
+```
+
+````markdown
+<!-- world/player/escaped.md -->
+---
+inherits: index
+ends: won
+---
+You haul yourself out into grey morning light. The house is behind you.
+````
+
+The cellar door's reply moves the player there: ` ```thwarter ` `becomes: { player: escaped }`.
+
+**A thing's state.** A clock moves the flood to `flooded` after 40 turns; its state file ends the game only while the player is in the cellar, through a section that matches the room (`## When: @cellar`) and carries `ends: drowned`.
+
+**The story's state.** A storyline (› Storylines and arcs) reaching its last beat ends the game, so a long story's ending sits with the storyline it closes.
+
+Questions for development:
+1. Which states may end a game: any thing's, or only the player's and the story's?
+2. Is `won` and `lost` the right split, or is an ending just a name, with the author deciding what it means?
+3. What does play offer after an ending: restart, load, quit, a list of endings found?
+4. Does the score (`game.score`) belong to endings, and can anything an author writes set it?
+5. Are endings found remembered across games, in the player's state folder?
+
 ## Built games
 
 Bruce, 2026-12-03: games are built and bundled for play, so play's speed rests on the build's output, not on the Markdown an author writes (principle 11). Today `thwart package` archives the world's files as they are (REQ-CFG-7), and play reads Markdown on every load.

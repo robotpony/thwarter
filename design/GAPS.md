@@ -53,10 +53,10 @@ Ranked by when `PLAN.md` needs them.
 
 | # | Hole | Needed by | Where it stands |
 |---|---|---|---|
-| 1 | **Values can't gate anything.** `sets: { story.king: dead }` is write-only apart from `{{ }}`. Headings can't test values, `requires:` is only `has:`, scripts see only their own thing. | Phase 7 now | `design/ENGINE_REQUIREMENTS.md:81`, `:43`; `design/SECTIONS.md:184`; the lamp case at `design/CONTENT_FORMAT.md:295` |
-| 2 | **Which section answers.** Every match in file order (REQ-ENG-36), one drawn by seed (REQ-ENG-66), first on the chain then most tags (REQ-ENG-57), most specific file (REQ-EI-13), most specific (REQ-LLM-21), own over template (`STATES.md:193`). | Phase 7, before SECTIONS folds in | `design/ENGINE_REQUIREMENTS.md:73`, `:81`, `:103` |
-| 3 | **Sections add or replace** (SECTIONS Q3, "proposed a"), gate blocks, and replacing `actions:` with blocks; REQ-CF-6, 17, 28, 29 wait on it. | Phase 6 fold-in | `design/SECTIONS.md:79-81`, `:186-192`; `PLAN.md:36` |
-| 4 | **How a game ends.** No doc covers winning, losing, endings or credits. `game.score` exists but nothing an author writes can set it. | Phase 7 ("plays start to finish") | `design/STATES.md:363`, `:371` |
+| 1 | ~~**Values can't gate anything.**~~ Settled 2026-12-03: `@story.king:dead` (SECTIONS Q1); to build. Before: `sets: { story.king: dead }` is write-only apart from `{{ }}`. Headings can't test values, `requires:` is only `has:`, scripts see only their own thing. | Phase 7 now | `design/ENGINE_REQUIREMENTS.md:81`, `:43`; `design/SECTIONS.md:184`; the lamp case at `design/CONTENT_FORMAT.md:295` |
+| 2 | **Which section answers.** Bruce's first answer (2026-12-03): the behaviour is chosen per file in frontmatter, or world-wide, with a built-in default of showing every match. Reopened by his answer to 3, see › Uses of `#` and the next review. Before: Every match in file order (REQ-ENG-36), one drawn by seed (REQ-ENG-66), first on the chain then most tags (REQ-ENG-57), most specific file (REQ-EI-13), most specific (REQ-LLM-21), own over template (`STATES.md:193`). | Phase 7, before SECTIONS folds in | `design/ENGINE_REQUIREMENTS.md:73`, `:81`, `:103` |
+| 3 | **Sections add or replace:** settled 2026-12-03, a matching description section replaces the description (SECTIONS Q3). Still open: gate blocks, and replacing `actions:` with blocks; REQ-CF-6, 17, 28, 29 wait on it. | Phase 6 fold-in | `design/SECTIONS.md:79-81`, `:186-192`; `PLAN.md:36` |
+| 4 | **How a game ends:** tracked as needing development, state-based, with examples (`design/ENGINE_IMPROVEMENTS.md` › Endings); no built-ins until a larger world shows what they should be (Bruce, 2026-12-03). Before: No doc covers winning, losing, endings or credits. `game.score` exists but nothing an author writes can set it. | Phase 7 ("plays start to finish") | `design/STATES.md:363`, `:371` |
 | 5 | **Content tests for authors.** Transcripts live in the repo's `tests/`; nothing says a world can carry its walkthrough, how it runs, or whether it ships. | Phase 7 transcript, Phase 10 | `design/UNIT_TESTS.md:9`, `design/CLI_DESIGN.md:166` |
 | 6 | **Save schema.** A field list in prose, already behind the code (`seed`, `entered`, `clocked`, `held`, `it`). Phases 12 and 13 add exchanges, pictures seen, people met, topics asked, storyline progress. No world version in a save. | Phases 12, 13 | `design/ENGINE_REQUIREMENTS.md:47`, `design/ARCHITECTURE.md:105`, `:152` |
 | 7 | **Format versions.** Worlds carry no format version; markers and `dialogue_tree` were retired with no migration for installed worlds. | Phase 10 onward | `design/CLI_REQUIREMENTS.md:32` |
@@ -76,6 +76,30 @@ Ranked by when `PLAN.md` needs them.
 | 20 | **Other clients and the API:** no wire format for actions and results, though `PLAYER_COMMANDS.md` promises Godot, Swift and Node clients. Not in `PLAN.md`. | Later | `design/PLAYER_COMMANDS.md:3`, `REQUIREMENTS.md:105` |
 
 Smaller ones, unspecified: the real `game/` folder's format (`design/STATES.md:94`), counts for identical copies (`:235`), one-way doors (`:268`), which types can be found while hidden (`:301`), undo (REQ-ENG-50).
+
+## Uses of `#`
+
+Bruce asked for every meaning of `#` (2026-12-03), to judge whether it carries too much. From the docs and `src/engines/turn.rs` on that day:
+
+| Meaning | Example | Who writes it | Where |
+|---|---|---|---|
+| A state of this thing | `## When: #open` | author | REQ-ENG-36 |
+| The state an action ended in | `## When: #unlock` in a state file, `#unlock #closed` | author | REQ-ENG-39 |
+| An action (verb) | `## When: #hit @stick` | author | REQ-ENG-36 |
+| A reason a script returned | `## When: #shake #rattles`, `#wrong-key` | author | REQ-ENG-39 |
+| A chapter, and its parents | `## When: #after-the-king` | author | REQ-ENG-36, SECTIONS Q2 |
+| A free-text topic | `## When: #ask #the-war`, `- The war -> ask #the-war` | author | REQ-PC-32 |
+| An engine moment | `#arrive`, `#searched`, `#acted`, `#refused` | engine sets, author matches | REQ-ENG-69, `design/CONTENT_FORMAT.md` |
+| A built-in reply's outcome | `#nothing`, `#no-noun`, `#not-here`, `#no-exit`, `#locked`, `#immovable`, `#ambiguous`, `#found`, `#person`, `#carried`, about 30 in all | engine sets, author rewords | REQ-ENG-57, `turn::OUTCOMES` |
+| The no-change outcome | `#no-action` | engine | REQ-ENG-39 |
+| Obsidian's own tags in prose and `tags:` | `#clue` in a paragraph | author, for search | REQ-CF-30 |
+| Proposed: what's been asked | `#asked` | engine would set | REQ-EI Conversations Q2 |
+
+Values now use `@` (`@story.king:dead`), not `#`.
+
+What collides: a state, a chapter, a reason and a topic share one namespace with no prefix, so a state called `flooded` and a chapter called `flooded` match the same heading, and an author's state named like an engine outcome (`locked`, `found`) changes a built-in reply. `validate` catches only the last (REQ-ENG-57). A `#tag` in prose is Obsidian's, while one in a heading is thwarter's, and the same word can be both.
+
+Ways to relieve it, for review: prefixes for the rarer kinds (`#chapter:after-the-king`, `#topic:the-war`); or a `validate` warning whenever one name is used as two kinds; or both.
 
 ## Inconsistencies
 

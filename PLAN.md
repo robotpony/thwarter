@@ -47,7 +47,11 @@ Bruce authors it with the console coder, starting now, using what exists and gro
 - [ ] A transcript that plays it through [console] (REQ-CON-9)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
-- [ ] Decide holes 1 to 4 with Bruce: testing values, which section answers, add or replace, endings [commander, Bruce] (`design/GAPS.md` › Holes)
+- [x] Decide holes 1, 3 and 4 with Bruce: value tags, sections replace the description, endings tracked (Bruce, 2026-12-03)
+- [ ] Decide which sections show when several match, and review the uses of `#` [commander, Bruce] (`design/GAPS.md` › Holes, 2; › Uses of `#`)
+- [ ] Value tags in headings: `@story.king:dead` [coder] (`design/SECTIONS.md` › Open questions, 1)
+- [ ] A matching description section replaces the description [coder] (`design/SECTIONS.md` › Open questions, 3)
+- [ ] Develop endings with examples from the sample world [commander, Bruce] (`design/ENGINE_IMPROVEMENTS.md` › Endings)
 - [ ] Clean up the commander's inconsistencies, then message the coders theirs [commander] (`design/GAPS.md` › Inconsistencies)
 
 ## Phase 8 · Text as data
