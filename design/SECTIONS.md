@@ -58,7 +58,16 @@ A heading's tags are read against whose file it's in: in the window's file, the 
 
 ### Which files answer an action
 
-*Proposed*: for an action, the engine looks for matching reply sections in the target, then in what the action uses (the stick), then in the room, and shows every match in that order. If none matches, nothing happens (Bruce): the turn changes nothing, and the reply is a default, "Nothing happens." unless something nearer sets one.
+Settled by Bruce, 2026-12-03 (principle 13): text cascades, and one answer shows. Showing every match made behaviour hard to predict.
+
+1. The engine looks in the nearest place first: the thing's current state file, then the thing, its templates, what the action uses (the stick), the room, the chapter, and last the world's built-in text. The first place with a match answers.
+2. Within that place, the section whose heading has the most tags wins.
+3. Sections there with identical tags are variants, and the game's seed picks one (REQ-ENG-66).
+4. A matching description section replaces the description (Open question 3).
+
+There's no setting to change this until a real world needs one. Lines about several things come from the things themselves, each in its own state, not from one place that knows about all of them.
+
+Not built: today every match shows. If none matches, nothing happens (Bruce): the turn changes nothing, and the reply is a default, "Nothing happens." unless something nearer sets one.
 
 ### Default replies
 

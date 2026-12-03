@@ -48,7 +48,11 @@ Bruce authors it with the console coder, starting now, using what exists and gro
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
 - [x] Decide holes 1, 3 and 4 with Bruce: value tags, sections replace the description, endings tracked (Bruce, 2026-12-03)
-- [ ] Decide which sections show when several match, and review the uses of `#` [commander, Bruce] (`design/GAPS.md` › Holes, 2; › Uses of `#`)
+- [x] Decide which sections show when several match: they cascade, one answer showing (Bruce, 2026-12-03)
+- [ ] Review the uses of `#`: prefixes, a `validate` warning, or both [commander, Bruce] (`design/GAPS.md` › Uses of `#`)
+- [ ] Text cascades: the nearest place answers, then the most tags [coder] (`design/SECTIONS.md` › Which files answer an action)
+- [ ] `## Here`: a thing's own line in its room, with a fixture world and transcript test [coder] (REQ-CF-33)
+- [ ] Hint when a room's section could be another thing's `## Here` [coder] (REQ-CF-34)
 - [ ] Value tags in headings: `@story.king:dead` [coder] (`design/SECTIONS.md` › Open questions, 1)
 - [ ] A matching description section replaces the description [coder] (`design/SECTIONS.md` › Open questions, 3)
 - [ ] Develop endings with examples from the sample world [commander, Bruce] (`design/ENGINE_IMPROVEMENTS.md` › Endings)
