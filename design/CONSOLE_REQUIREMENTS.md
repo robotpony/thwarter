@@ -1,6 +1,6 @@
 # Console requirements
 
-Requirements for the console: the interactive terminal client for writing (edit mode) and playing (play mode) a world, in `src/console/`. Split from `REQUIREMENTS.md` › 4.6 on 2026-11-23 so Bruce and the console coder can work on them directly. RFC 2119 keywords (MUST, SHOULD, MAY) are used as in `REQUIREMENTS.md`.
+Requirements for the console: the interactive terminal client for writing (edit mode) and playing (play mode) a world, in `src/console/`. Split from `REQUIREMENTS.md` on 2026-11-23 so Bruce and the console coder can work on them directly. RFC 2119 keywords (MUST, SHOULD, MAY) are used as in `REQUIREMENTS.md`.
 
 The ids REQ-CON-1 onwards are stable; code, tests and other docs cite them. Requirements that cross into the content format or the engine (REQ-CF-*, REQ-ENG-*) stay in `REQUIREMENTS.md`, owned by the commander; a change here that affects one of those goes to the commander as a message.
 
@@ -15,7 +15,7 @@ Output reads with air around it (Bruce, 2026-11-24): every block of output has o
 ```
 in bedroom > /new room west hallway
 
-bedroom already has a west exit, to door-bedroom-west. To change it:
+bedroom already has a west exit, to door-bedroom-hallway. To change it:
 
   /link west {room}
 ```
@@ -74,7 +74,7 @@ bedroom already has a west exit, to door-bedroom-west. To change it:
   ↑↓ choose · enter opens · esc quits
   ```
 
-- REQ-CON-5: Edit mode MUST offer commands that create or change one thing at a time, for example `/new room north <id>` (a new room, linked north of the current one), `/new object`, `/new character`, `/set` (one field), `/link` (add or change one exit) and `/unlink` (remove one exit). Each MUST save the change to the file (REQ-ENG-7) and report any problems it causes (REQ-ENG-8). On a terminal, `/new` and `/add` then open the full-screen editor on what they made or added (Bruce, 2026-11-24); a setting to turn that off MAY follow. The author always names a new entity's `id`; the console MUST NOT make one up, since an `id` can't be renamed yet. In a room, the first word after `/new room` is a direction; outside a room, it's the new room's `id`.
+- REQ-CON-5: Edit mode MUST offer commands that create or change one thing at a time, for example `/new room north <id>` (a new room, linked north of the current one), `/new object`, `/new character`, `/set` (one field), `/link` (add or change one exit) and `/unlink` (remove one exit). Each MUST save the change to the file (REQ-ENG-7) and report any problems it causes (REQ-ENG-8). On a terminal, `/new` and `/add` then open the full-screen editor on what they made or added (Bruce, 2026-11-24); a setting to turn that off MAY follow. The author always names a new entity's `id`; the console MUST NOT make one up. A room's id changes with `/move` (REQ-CON-40); other ids can't be changed from the console yet. In a room, the first word after `/new room` is a direction; outside a room, it's the new room's `id`.
 - REQ-CON-41: `/add <thing> [room or character]` MUST put a person or thing into a room, the current one if none is named, or an object into a character's inventory (Bruce, 2026-11-23). A name with no card goes in as scenery (REQ-CF-8). A thing starts in one place (REQ-CF-31), so a thing already somewhere else MUST NOT be added a second time: `/add` asks "desk is in bedroom: move it here? (y/n)", moves it on yes, and changes nothing on no (Bruce, 2026-11-24).
 
   ```
@@ -86,10 +86,10 @@ bedroom already has a west exit, to door-bedroom-west. To change it:
 
   ```
   in village/square > /add door west village/hallway
-  Added door-village-square-village-hallway-west: west of village/square, east of village/hallway.
+  Added door-village-hallway-village-square: west of village/square, east of village/hallway.
   in village/square > /add door(locked) --(south)--> village/cellar
   in village/square > /add door up
-  in village/square > /add village/loft door-village-square-up
+  in village/square > /add village/loft door-village-square
   ```
 
 - REQ-CON-40: `/move <thing> <room or character>` MUST put a person or thing somewhere else (Bruce, 2026-11-23): a character into another room, with its `default_location` following, or an object into a room, a character's inventory or another object (REQ-CF-31), scenery included, which gets its card first if it has none. It takes the thing out of every room list and inventory that held it, and the thing's own file stays where it is. `/move <id> global|area|local` changes scope instead (REQ-CON-29). A room moves into an area folder: `/move hallway house` makes it `house/hallway`, with its file moved and every exit to it updated, and a room as the target stands for its own area, so `/move hallway bedroom` puts hallway beside bedroom (Bruce, 2026-11-23). The writer's rename does the move, and the report lists every file it updated and any reference left to fix by hand.
@@ -104,26 +104,26 @@ bedroom already has a west exit, to door-bedroom-west. To change it:
   ```
 
 - REQ-CON-6: Edit mode MUST offer full editing of a whole entity, frontmatter and body, inside the console: `/edit room`, `/edit object`, `/edit character`. It MUST NOT hand off to an external `$EDITOR`. Editing an object without a card creates its card (REQ-CF-8). Full editing happens in the terminal, inside the console, and MAY take the whole terminal; it opens the file as it is (Bruce, 2026-11-23). A thing stored as several files (a bundle, `design/STATES.md`) opens as one document with a section per file; saving writes every file only if every section parses.
-- REQ-CON-7: `/reload` MUST reload the world from disk, keeping the current location, inventory and flags. If a file fails to parse, or the current room no longer exists, the console MUST keep the previous world and show the problems. Broken references (exits to unwritten rooms, objects without cards) are normal while a world is being written: they MUST be shown as warnings and MUST NOT block the reload. The console SHOULD also reload when a world file changes on disk (after `/reload` works).
+- REQ-CON-7: `/reload` MUST reload the world from disk, keeping the current location, inventory and flags. If a file fails to parse, or the current room no longer exists, the console MUST keep the previous world and show the problems. Broken references (exits to unwritten rooms, objects without cards) are normal while a world is being written: they MUST be shown as warnings and MUST NOT block the reload. The console SHOULD also reload when a world file changes on disk.
 - REQ-CON-8: The console's room view SHOULD come from the same renderer as `thwart show`'s text output, so they can't drift apart.
 - REQ-CON-9: Console behaviour MUST be testable from transcripts: a scripted input file and the output expected from it. Transcripts are the console's acceptance tests.
-- REQ-CON-10: Play mode MUST accept the player commands in `design/PLAYER_COMMANDS.md` (REQ-PC), the one description every player client shares, and parse them through the engine once it does (REQ-PC-1). The console shows author notes on their own line (REQ-PC-17 lets a player client hide them). An unknown command MUST get a short reply naming what it didn't understand and MUST NOT change any state.
+- REQ-CON-10: Play mode MUST accept the player commands in `design/PLAYER_COMMANDS.md` (REQ-PC), the one description every player client shares, and parse them through the engine's parser (REQ-PC-1). The console shows author notes on their own line (REQ-PC-17 lets a player client hide them). An unknown command MUST get a short reply naming what it didn't understand and MUST NOT change any state.
 - REQ-CON-11: Play mode MUST be able to save a game and load it again, with `/save [name]` and `/load [name]` (`quicksave` when no name is given). Where saves go, and the calls that write and read them, are the engine's, so every player client keeps games alike (`design/PLAYER_COMMANDS.md` › REQ-PC-18): never inside the world folder, keyed by the world's folder and path, or by persona and world for an installed world. The console keeps the commands, their replies, the `/` menu's list of saves and `/status`'s.
 - REQ-CON-12: Play state and edit-mode navigation are separate. `/play` resumes the game in progress where it was; `/play here` starts the game in, or moves the player to, the room edit mode is in, for playtesting from where the author is writing. Moving around in edit mode never moves the player. `/reload` during a game keeps the play state and drops anything that no longer exists, with a warning (REQ-CON-7).
 
 ## Writing helpers
 
-Edit-mode tools that use a large language model (an AI) on the author's prose. Bruce asked for them on 2026-11-23: review prose, rewrite prose, flesh out points, and apply writing styles. The requirements below are the commander's first draft of that request, for the console coder to review with Bruce; items marked *proposed* go beyond what he asked.
+Edit-mode tools that use a large language model (an AI) on the author's prose. Bruce asked for them on 2026-11-23: review prose, rewrite prose, flesh out points, and apply writing styles. Which services, how they're configured, what's sent and the whole-file commands are `design/MODEL_REQUIREMENTS.md` (REQ-LLM); this section keeps the four helpers on a passage of prose, still to review with Bruce (`PLAN.md`).
 
-- REQ-CON-13: Edit mode MUST offer four writing helpers on prose: **review** (comments on the text, never changes it), **rewrite** (proposes new wording for the same content), **flesh out** (turns notes or points into prose), and **apply a style** (rewrites the text in a named writing style).
+- REQ-CON-13: Edit mode MUST offer four writing helpers on prose: **review** (comments on the text, never changes it), **rewrite** (proposes new wording for the same content), **flesh out** (turns notes or points into prose), and **apply a style** (rewrites the text in a named writing style). Rewriting a whole room or thing is `/rewrite` (REQ-LLM-17), and writing one from an outline `/outline` (REQ-LLM-18).
 - REQ-CON-14: A helper MUST NOT change a file by itself. It shows its proposal against the current text, and the author accepts it, edits it or discards it. An accepted proposal is saved through the writer like any other edit (REQ-ENG-7).
 - REQ-CON-15: A helper works on prose only (principle 8): a selection, a thing's description, one response block, or every section of a bundle. It MAY propose a `title`, and MUST NOT change any other frontmatter.
-- REQ-CON-16: A helper's proposal MUST keep every `{{ variable }}`, response marker and author comment in the text it changes. The console MUST check this and refuse a proposal that drops or alters one.
+- REQ-CON-16: A helper's proposal MUST keep every `{{ variable }}`, `[[link]]`, heading, ` ```thwarter ` block and author comment in the text it changes. The console MUST check this and refuse a proposal that drops or alters one.
 - REQ-CON-17: A helper SHOULD send the model the context the prose sits in: the thing's frontmatter and title, its area, the current chapter's notes, and the style being applied. Author comments are context, not text to rewrite.
-- REQ-CON-18: A style is a Markdown file of guidance an author writes, such as voice, tense, tone and words to avoid. *Proposed*: styles live in `world/styles/<name>.md`, and a world, chapter or thing MAY name its default style.
-- REQ-CON-19: Sending prose to a model service publishes it to that service. The console MUST say which service and model a helper uses, MUST NOT send anything until the author has turned helpers on for that world, and MUST work fully with helpers off. API keys MUST come from the author's environment or tool configuration, never from the world folder.
-- REQ-CON-20: *Proposed*: helpers are authoring tools only. Play mode MUST NOT call a model, so generated text reaches a player only after an author has accepted it into a file (principle 6).
-- REQ-CON-21: *Proposed*: the model is configurable, defaulting to a current Claude model.
+- REQ-CON-18: A style is a Markdown file of guidance an author writes, such as voice, tense, tone and words to avoid. Styles live in `world/styles/<name>.md` (`design/STATES.md` › world/ layout), and a world, chapter or thing MAY name its default style.
+- REQ-CON-19: Retired 2026-12-03: services, keys and asking before a call that leaves the machine are REQ-LLM-1 and REQ-LLM-4.
+- REQ-CON-20: Retired 2026-12-03, and reversed: play may call a model when the world allows it and the player has turned models on (REQ-LLM-32).
+- REQ-CON-21: Retired 2026-12-03: the model is set in `[models.text]` and `[models.image]`, Ollama first (REQ-LLM-1, 2).
 
 ## Screen and play state
 
@@ -201,7 +201,7 @@ Where a thing's file lives is its scope: global, area or local (`design/STATES.m
   Created object torch in castle/objects/, placed in castle/hall.
   ```
 
-- REQ-CON-28: An area's things go in a folder for their kind inside the area (`castle/objects/torch.md`, `castle/npcs/guard.md`). The console writes them there, and `ls castle/` lists those folders after the rooms. A thing's file placed directly in the area (`castle/torch.md`) MUST also load and edit normally, for authors who prefer it.
+- REQ-CON-28: An area's things go in a folder for their kind inside the area (`castle/objects/torch.md`, `castle/npcs/guard.md`). The console writes them there, and looking at `castle` lists those folders after the rooms. A thing's file placed directly in the area (`castle/torch.md`) MUST also load and edit normally, for authors who prefer it.
 - REQ-CON-29: `/move <id> global|area|local` MUST change a thing's scope by moving its file. References stay valid, since object, character and door ids don't include their folder. It refuses if a file is already at the target, and the file watcher reports the move as one change.
 
   ```
@@ -249,8 +249,8 @@ The console restarts itself onto a new build in place, so it can be changed and 
 
 Who is writing, as a persona (`REQUIREMENTS.md` › 5.2, REQ-WS-4 to 6). Decided by Bruce, 2026-11-23; built after the lines above (`PLAN.md`).
 
-- REQ-CON-34: An author is the machine user for now (REQ-WS-5, 7; Bruce, 2026-11-24): the persona id is `$USER`, with no first-run ask. Choosing a persona waits.
-- REQ-CON-35: `/author`, switching persona, waits with REQ-CON-34. The status bar MAY show the user writing.
+- REQ-CON-34: An author is the machine user for now (REQ-WS-5, 7; Bruce, 2026-11-24): the persona id is `$USER`. A first-run ask for who's writing is planned (`PLAN.md`, REQ-WS-4) and not built.
+- REQ-CON-35: `/author` switches persona, planned with REQ-CON-34's first-run ask. The status bar MAY show the user writing.
 - REQ-CON-36: A new world MUST be written with `authors: $USER` in its `world/index.md`. `authors:` is one id or a list; `author:` is still read.
 - REQ-CON-37: A persona's contact details ship with every packaged world (REQ-WS-6), so before packaging the console MUST say which details will go with it.
 
@@ -341,7 +341,7 @@ Bruce, 2026-11-25. Writing a room or thing means remembering which command does 
     l  link to ............... /link
     n  add a thing here ...... /add
     d  add a door here ....... /add door  (rooms)
-    c  add chapter version ... /chapter   (not built)
+    c  add chapter version ... /chapter
     p  recipes ............... fixed-until, locked-with, switch, container
     g  play from here
   ```
@@ -402,7 +402,7 @@ Bruce approved this, 2026-11-24 (the author rule is REQ-WS-5, 7 to 9). Today one
 1. ~~What does full editing look like on screen?~~ Decided 2026-11-23 (Bruce): in the terminal, inside the console, and it may take the whole terminal; REQ-CON-6.
 2. What can play mode do and not do? Assumed until Bruce says otherwise: in-game verbs only, no changes to content, game saves only (REQ-CON-3).
 3. Should `/new room north` also add the return exit (`south`) to the new room? Proposed: yes for compass directions and `up`/`down`, no for free-text directions. Implemented as proposed in 0.6.1, pending Bruce.
-4. Writing helpers: which model services to support (one, several, or a local model), and can "flesh out" also propose new things, such as rooms from an outline, or only prose?
-5. ~~Writing helpers: where styles live~~ Settled: in `world/styles/` (`design/STATES.md` › world/ layout, REQ-CON-18).
-6. Scope: what does `local` mean in a room? Making an object local to a room turns the room into a bundle (`castle/hall.md` becomes `castle/hall/index.md`, with `torch.md` beside it). Proposed: `/new ... in here` asks first, or works only in a room that is already a bundle.
+4. ~~Writing helpers: which model services, and can flesh out propose new things?~~ Answered 2026-12-03: Ollama first, behind one interface per capability (REQ-LLM-1, 2), and `/outline` writes a room from notes (REQ-LLM-18).
+5. ~~Writing helpers: where styles live~~ Answered: in `world/styles/` (REQ-CON-18).
+6. ~~Scope: what does `local` mean in a room?~~ Answered 2026-11-25: `/scope local` puts a thing in the current thing's bundle, making it a bundle first (REQ-CON-26).
 7. ~~Scope: must object, character and door ids be unique across the whole world?~~ Decided 2026-11-23: yes, whatever their scope, and `/move` keeps the id (`design/CONTENT_REQUIREMENTS.md` › REQ-CF-22). Templates and chapters are the exception: named per scope and looked up along the lineage.
