@@ -113,6 +113,8 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 - [ ] The PICTURE panel and `/pictures` [console] (REQ-EI-6)
 - [ ] Pictures in packages and installs [coder] (REQ-EI-7)
 - [ ] Character cards: the four parts, kept out of descriptions, and `## Card` for players [coder, console] (REQ-EI-8 to 11)
+- [ ] Retire `dialogue_tree` from the character model and parser [coder] (REQ-EI-12)
+- [ ] Conversations across files: templates, states, chapters and topic files [coder, console] (REQ-EI-13 to 15)
 - [ ] Specify scenes, storylines and character arcs with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
 - [ ] Behaviour between turns, once those are agreed [coder] (`design/ENGINE_IMPROVEMENTS.md` › Behaviour between turns)
 

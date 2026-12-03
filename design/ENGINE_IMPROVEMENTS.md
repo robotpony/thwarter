@@ -87,7 +87,30 @@ Marta keeps the Drowned Dog. She's been wiping that mug for an hour.
 Questions for review:
 1. ~~Fixed headings or free guidance?~~ Settled 2026-12-03 by Bruce: fixed parts to start, with an arc to come.
 2. ~~Shown to players?~~ Settled 2026-12-03 by Bruce: only where the author asks, with syntax (REQ-EI-11). Still open: is `## Card` the right syntax, and is "once met" the right time to show it?
-3. Does `dialogue_tree` go, now that `talk` topics and `## Improvise:` cover dialogue (REQ-PC-31, 32)? Explained to Bruce with examples on 2026-12-03; waiting on his answer.
+3. ~~Does `dialogue_tree` go?~~ Settled 2026-12-03 by Bruce: yes, replaced by talk topics across files (› Conversations).
+
+## Conversations
+
+Bruce, 2026-12-03: `dialogue_tree` is retired. A conversation is talk topics (REQ-PC-31, 32) written as Markdown sections, spread over several files so an author can work on it in chunks: defaults, base responses, then by chapter, by quest, and so on. One file per character won't hold a real story. YAML is for configuration, not writing (principles 10 and 11).
+
+```
+characters/templates/townsfolk.md   defaults every townsperson shares
+characters/captain/
+  index.md ......................... card, and base responses
+  friendly.md ...................... what changes once he's friendly
+  chapters/after-the-king.md ....... what he says in chapter 2
+  talk/the-seal.md ................. one quest's conversation
+```
+
+- REQ-EI-12: A conversation MUST be written as `## When: #talk` and `## When: #ask` sections with topic lists, in Markdown files with frontmatter. There is no separate dialogue format, and `dialogue_tree` is removed from the character model and the parser (REQ-CF-5). [coder]
+- REQ-EI-13: A character's conversation MAY be spread across files, all read together: defaults from a template it inherits, the base in its own file, its current state, the current chapter's overlay, and its topic files that apply. When more than one answers the same action, the most specific wins: a topic file over a chapter overlay over a state over the base over the template. [coder]
+- REQ-EI-14: *Proposed*: a character's bundle MAY hold a `talk/` folder of topic files, each a group of conversation sections with frontmatter saying when the whole file applies (a chapter, a storyline once they exist, or tags as in a heading), so a quest's conversation reads as one piece. [commander, coder]
+- REQ-EI-15: `/inspect <character>` MUST list the character's conversation files and which topics each answers, and a reply's source MUST be findable, so an author can tell which chunk said what (principle 2). [console]
+
+Questions for review:
+1. Is `talk/` the right name and place, and can objects and rooms have topic files too (a radio, a gossiping room)?
+2. Should the engine remember what's been asked, so a section can be headed `## When: #ask #the-king #asked` for the second time? Today that needs a state or a value set by a block.
+3. When a chapter overlay and a quest's topic file both answer, is "topic file wins" right, or should the author be able to say?
 
 ## Scenes
 

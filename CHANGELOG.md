@@ -8,6 +8,8 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 
 ### Added
 
+- `REQUIREMENTS.md` › 4. Principles: 10, the story comes in logical chunks, split across files and put back together by lineage; 11, Markdown for writing, YAML and TOML for configuration (Bruce, 2026-12-03).
+- `design/ENGINE_IMPROVEMENTS.md` › Conversations, REQ-EI-12 to 15: `dialogue_tree` is retired, and a conversation is talk topics spread across a character's template, base, states, chapter overlays and topic files, the most specific winning (Bruce, 2026-12-03). `design/CONTENT_REQUIREMENTS.md` › REQ-CF-5 drops the field.
 - `design/ENGINE_IMPROVEMENTS.md` › Character cards, REQ-EI-8 to 11: a card starts from `## Voice`, `## Knows`, `## Wants` and `## Won't`, kept out of the description and sent with every model call about the character; a state or chapter may change a part; players see a card only through an author's `## Card` section (Bruce, 2026-12-03). Character arcs join the storylines questions.
 - `design/ENGINE_IMPROVEMENTS.md`, REQ-EI-1 to 7, a draft for Bruce's review: one set for what the engine has been asked for but can't do yet (Bruce, 2026-12-03). Pictures in the story are specified (Markdown images, when each shows, a PICTURE panel, packaging); character cards, scenes, storylines and behaviour between turns are concepts with questions. `PLAN.md` › Phase 13 tracks it.
 - `design/MODEL_REQUIREMENTS.md`: Bruce's answers of 2026-12-03. Services are set by what they provide (`[models.text]`, `[models.image]`), a world's `[models]` game settings say what play may use and travel with the finished game (REQ-LLM-32), `/improvise test` (REQ-LLM-33) and `peek` as an alias of `examine` (REQ-LLM-34).

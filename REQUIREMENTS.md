@@ -37,6 +37,8 @@ Agreed by Bruce, 2026-11-23. Every requirement in every component's document ans
 7. **Keep the condition language small.** Only `requires: { has: ... }` in frontmatter and all-of (`## When:`) and none-of (`## Unless:`) tags in a heading, with no nesting; a harder case goes in a script (`design/SECTIONS.md`).
 8. **Content lives in prose, not frontmatter.** Frontmatter holds state, ids and mechanics; everything a player reads is in the Markdown body. `title` is the one exception (Bruce, 2026-11-23).
 9. **A world is a folder any Markdown tool can read.** Worlds MUST stay readable in editors like VS Code and Obsidian, and SHOULD support their features where it's convenient, so that Hugo or a similar tool could sit on top of a world as a site (Bruce, 2026-11-23).
+10. **The story comes in logical chunks.** Authors think about a story in parts: defaults, a base, chapters, quests, storylines. Content MAY be split across files along those lines, and the engine puts them back together by lineage, the more specific part winning. Nothing MAY require one file to hold a whole character, conversation or storyline (Bruce, 2026-12-03).
+11. **Markdown for writing, YAML and TOML for configuration.** Anything an author writes for a reader, dialogue included, is Markdown with frontmatter. YAML appears only as frontmatter and in ` ```thwarter ` blocks, for mechanics; TOML holds settings. No story lives in a separate data format (Bruce, 2026-12-03).
 
 ## 5. Components
 
@@ -102,6 +104,6 @@ Build order is in `PLAN.md`: the console shell, then authoring (the file writer,
 
 - **The RESTful API has no specification.** The console is specified in `design/CONSOLE_REQUIREMENTS.md`; the API is not, and needs its own RFC before implementation, given the security considerations in §7 it introduces.
 - **Console open questions** are in `design/CONSOLE_REQUIREMENTS.md` › Open questions.
-- **Dialogue tree format is unspecified.** REQ-CF-5 requires `dialogue_tree` to load as an opaque reference; nothing specifies what it should point to or how it should be structured. Blocks any real character interaction in play mode.
+- ~~**Dialogue tree format is unspecified.**~~ Settled 2026-12-03 by Bruce: `dialogue_tree` is retired. Conversations are talk topics in Markdown sections, split across files by principle 10 (`design/ENGINE_IMPROVEMENTS.md` › Conversations).
 - **`id` uniqueness and path-matching are unenforced.** REQ-WS-2 says a location `id` SHOULD read as a place name, and by convention matches the file's path, but nothing requires it to, and nothing currently checks for `id` collisions across files. Should `thwart validate` add this check, and should it be a MUST rather than a SHOULD once added?
 - **Multiplayer, web, and always-online play are not addressed anywhere in this document**, and the README explicitly places a web frontend out of scope. If broader ambitions beyond a local single-player CLI/REPL are real (this surfaced in an author project note, not in any document this specification was built from), they belong in a separate P2-or-later RFC, since they'd change the security model (§7), the persistence model (currently file-based, in-memory per session), and likely the language/architecture trade-offs in `design/DECISIONS.md`. Flagging rather than resolving, since it wasn't part of the source material this document was built from.
