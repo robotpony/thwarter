@@ -112,7 +112,8 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 - [ ] Pictures in the story: Markdown images, when they show, blocks for clients [coder] (REQ-EI-1 to 5)
 - [ ] The PICTURE panel and `/pictures` [console] (REQ-EI-6)
 - [ ] Pictures in packages and installs [coder] (REQ-EI-7)
-- [ ] Specify character cards, scenes and storylines with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
+- [ ] Character cards: the four parts, kept out of descriptions, and `## Card` for players [coder, console] (REQ-EI-8 to 11)
+- [ ] Specify scenes, storylines and character arcs with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
 - [ ] Behaviour between turns, once those are agreed [coder] (`design/ENGINE_IMPROVEMENTS.md` › Behaviour between turns)
 
 ## Open questions

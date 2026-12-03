@@ -2,7 +2,7 @@
 
 Requirements for what the engine can't do yet and has been asked for, gathered in one set so they're reviewed together (Bruce, 2026-12-03). RFC 2119 keywords are used as in `REQUIREMENTS.md`, and ids are REQ-EI-*, stable once written. Each item is tagged with who builds it: [coder] for the engine, [console] for the console, [commander] for the content format.
 
-Status: draft for review with Bruce, written by the commander on 2026-12-03. Images in the story are specified in full, as a first proposal. Character cards, scenes, storylines and behaviour between turns are concepts with questions, since Bruce wants them outlined before anything is built on them. Everything here is *proposed* unless it names a decision; nothing is built.
+Status: draft for review with Bruce, written by the commander on 2026-12-03. Images in the story are specified in full, as a first proposal. Character cards have a starting point (REQ-EI-8 to 11). Scenes, storylines and behaviour between turns are concepts with questions, since Bruce wants them outlined before anything is built on them. Everything here is *proposed* unless it names a decision; nothing is built.
 
 It started from the model requirements (`design/MODEL_REQUIREMENTS.md`), whose open questions pointed here: authors placing images in the story, and characters that act on their own.
 
@@ -48,14 +48,46 @@ A square of floorboards has dropped away, leaving a dark [[trapdoor]] in the flo
 
 ## Character cards
 
-The README promises character cards: who a character is, placed in a room or globally. Today a character is a `type: character` file with a few fields (REQ-CF-5) and an opaque `dialogue_tree`. A card would gather what an author, the engine and a model need to play the character consistently.
+The README promises character cards: who a character is, placed in a room or globally. Today a character is a `type: character` file with a few fields (REQ-CF-5) and an unused `dialogue_tree`. A card gathers what an author, the engine and a model need to play the character consistently.
 
-Concept: a card is the character's file, and its parts are prose in the body (principle 8): how they talk, what they know, what they want, what they won't do. `## Improvise:` sections (REQ-LLM-21) then hold only what's particular to an action, and a model always gets the card. Behaviour between turns (below) reads the card's wants.
+Bruce, 2026-12-03: fixed parts are the starting point, and characters will also need an arc, a way to change over time as the story does, which is still to be worked out (› Storylines and arcs). Players see a card only where the author asks for it, with syntax for that.
+
+````markdown
+<!-- characters/marta.md -->
+---
+id: marta
+title: Marta
+type: character
+state: wary
+---
+A broad woman wiping the same mug she's wiped for an hour.
+
+## Voice
+Short sentences, dry, never says "please".
+
+## Knows
+The cellar floods every spring. Where the brass key is.
+
+## Wants
+To be left alone, and for someone to remember her husband's dog.
+
+## Won't
+Mention the key to a stranger.
+
+## Card
+![Marta behind the bar](images/marta.png)
+Marta keeps the Drowned Dog. She's been wiping that mug for an hour.
+````
+
+- REQ-EI-8: A character's card MUST start from four parts, each a section in the body: `## Voice`, `## Knows`, `## Wants` and `## Won't`. They're guidance for the author and the model, never shown in play. Every model call about the character gets them (REQ-LLM-15), so `## Improvise:` sections hold only what's particular to one action. [coder, commander]
+- REQ-EI-9: The engine MUST keep card sections out of the character's description, as it does `## When:` sections, and `validate` MUST warn about a card heading on anything that isn't a character. [coder]
+- REQ-EI-10: A card part MAY differ by state or chapter, like any section: a state file (`marta/trusting.md`) with its own `## Knows` replaces the base file's while Marta is trusting. This is how a card changes today; the arc that moves a character from state to state is still open (› Storylines and arcs). [coder]
+- REQ-EI-11: Players MUST see a card only when its author writes a `## Card` section: the prose and picture a player is shown. With none, the character has no card in play. *Proposed*: the card shows in a PEOPLE part of the sidebar once the player has met the character (talked to or examined them), and `/card <name>` shows it in the output. [coder, console]
 
 Questions for review:
-1. Are the parts fixed headings (`## Voice`, `## Knows`, `## Wants`, `## Won't`), or one guidance section the author writes freely?
-2. Is a card shown to players at all, like a portrait and a line in the sidebar once met, or only to authors and the model?
-3. Does `dialogue_tree` go, now that `talk` topics and `## Improvise:` cover dialogue (REQ-PC-31, 32)?
+1. ~~Fixed headings or free guidance?~~ Settled 2026-12-03 by Bruce: fixed parts to start, with an arc to come.
+2. ~~Shown to players?~~ Settled 2026-12-03 by Bruce: only where the author asks, with syntax (REQ-EI-11). Still open: is `## Card` the right syntax, and is "once met" the right time to show it?
+3. Does `dialogue_tree` go, now that `talk` topics and `## Improvise:` cover dialogue (REQ-PC-31, 32)? Explained to Bruce with examples on 2026-12-03; waiting on his answer.
 
 ## Scenes
 
@@ -74,6 +106,7 @@ Questions for review:
 1. What does a storyline add that chapters and values don't: several stories running at once, each with its own progress?
 2. Should a storyline be a file listing its beats, each beat a tag condition, so the sidebar can show how far along each one is?
 3. Do the old plot point and arc models go, replaced by whatever this becomes (recorded in `CHANGELOG.md` › Removed)?
+4. Characters need arcs too (Bruce, 2026-12-03): a character changes over time as the story does. Is a character's arc a storyline of its own, moving the character through its states (REQ-EI-10), or part of the story's storylines?
 
 ## Behaviour between turns
 
