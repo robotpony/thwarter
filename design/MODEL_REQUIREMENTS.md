@@ -2,7 +2,7 @@
 
 Requirements for connecting thwarter to a language model service, for authors in edit mode and for players in play mode, starting with Ollama on the same machine. RFC 2119 keywords (MUST, SHOULD, MAY) are used as in `REQUIREMENTS.md`. Ids are REQ-LLM-*, stable once written.
 
-Status: draft for Bruce's review, written by the commander on 2026-12-02 from his request that day. Bruce decided: one document for this, owned by the commander; play MAY both voice replies and pick an outcome from an author's list; images draw inline where the terminal can, with a viewer fallback; and the privacy rule covers every log thwarter writes, not only model traffic. Items marked *proposed* go beyond what he asked. Nothing here is built.
+Status: draft for Bruce's review, written by the commander on 2026-12-02 from his request that day. Bruce decided: one document for this, owned by the commander; play MAY both voice replies and pick an outcome from an author's list; images draw inline where the terminal can, with a viewer fallback; and the privacy rule covers every log thwarter writes, not only model traffic. He answered its open questions on 2026-12-03: services are set by what they provide, so text and images can come from different services; a finished game's settings say which model features play may use; and images an author places in the story, character cards, scenes, arcs and behaviour between turns go in `design/ENGINE_IMPROVEMENTS.md`. Items marked *proposed* go beyond what he asked. Nothing here is built.
 
 This document takes over REQ-CON-19 to 21 (`design/CONSOLE_REQUIREMENTS.md` › Writing helpers). REQ-CON-20 proposed that play never call a model; Bruce's request reverses it. REQ-CON-13 to 18, the four writing helpers and styles, stay in the console's document and use the service, context and privacy rules here. Each requirement is tagged with who builds it: [coder] for the engine, models client and CLI, [console] for the console.
 
@@ -23,20 +23,34 @@ These answer to `REQUIREMENTS.md` › 4. Principles, and every requirement below
 ## Service and configuration
 
 ```toml
-# $XDG_CONFIG_HOME/thwarter/config.toml
+# $XDG_CONFIG_HOME/thwarter/config.toml: the services this machine uses
 [models]
+play = false                  # this player lets games call models
+
+[models.text]
 service = "ollama"
 endpoint = "http://127.0.0.1:11434"
-text = "your-text-model"      # a model you've pulled with `ollama pull`
-image = "your-image-model"    # optional; drawing and peek need it
-play = false                  # play mode calls the model only when true
+model = "your-text-model"     # a model you've pulled with `ollama pull`
+
+[models.image]                # optional; drawing and peek need it
+service = "ollama"
+endpoint = "http://127.0.0.1:11434"
+model = "your-image-model"
 ```
 
-- REQ-LLM-1: The service MUST be set in the person's config (REQ-CFG-4), in a `[models]` table that replaces today's `[helpers]`: the service, its endpoint, a text model and an optional image model. A world MUST NOT set or change any of them, and MUST NOT carry keys. [coder]
-- REQ-LLM-2: The first service MUST be Ollama, through its HTTP API. The client MUST sit behind one interface with a text call (with a reply schema, REQ-LLM-5) and an image call, so another service (a hosted one, or an OpenAI-compatible server) is one more implementation, not a change to its callers. [coder]
+```toml
+# world.toml: what the finished game may use in play, packaged with it
+[models]
+play_text = true              # voice and choose (## Improvise:)
+play_images = false           # peek draws new pictures
+```
+
+- REQ-LLM-1: Services MUST be set by what they provide, in the person's config (REQ-CFG-4), in a `[models]` table that replaces today's `[helpers]`: `[models.text]` and `[models.image]`, each with its own service, endpoint and model, so pictures can come from a different service than words (Bruce, 2026-12-03). A world MUST NOT set a service, endpoint or model, and MUST NOT carry keys. [coder]
+- REQ-LLM-2: The first service MUST be Ollama, through its HTTP API, for both. The client MUST sit behind one interface per capability, a text call (with a reply schema, REQ-LLM-5) and an image call, so another service is one more implementation, not a change to its callers. The second is likely an image service (Bruce, 2026-12-03); which one isn't chosen. [coder]
 - REQ-LLM-3: Ollama's image generation is experimental and ran only on macOS when this was written (January 2026 launch). Its endpoint MUST be confirmed against Ollama's own API documentation before it's built, and when the configured service can't make images, drawing and peek MUST say so in one line and change nothing. [coder]
-- REQ-LLM-4: Thwarter MUST call no endpoint but the configured one, and send no telemetry. An endpoint that isn't the loopback address leaves the machine: the console MUST say so, naming the host, and ask once per world before the first call (extends REQ-CON-19). [coder, console]
+- REQ-LLM-4: Thwarter MUST call no endpoint but the configured ones, and send no telemetry. An endpoint that isn't the loopback address leaves the machine: the console MUST say so, naming the host, and ask once per world before the first call (extends REQ-CON-19). [coder, console]
 - REQ-LLM-5: Every text call that thwarter parses MUST ask for a structured reply (Ollama's `format` with a JSON schema) and MUST check what comes back against that schema. A reply that fails gets one retry, then a one-line failure, and the author's or player's fallback (principle 2). [coder]
+- REQ-LLM-32: A world's `world.toml` `[models]` table holds the game's settings for models in play: `play_text` for voice and choose, `play_images` for peek's new pictures. Both default to false, and packaging carries them with the finished game (REQ-CFG-7). Play calls a model only when the world allows that capability, the player has turned models on (`play = true`) and the player has a service for it. These settings never limit the authoring tools, which follow the author's own config. *Proposed*: image services start as author tools, so `play_images` stays off unless an author turns it on (Bruce, 2026-12-03: images may suit authors better than players). [coder]
 - REQ-LLM-6: The instructions thwarter sends with each call are text, like every other sentence it writes: compiled-in defaults in `src/builtins/prompts/`, one file per call kind, which the person MAY override in their config folder. Model replies are the one kind of text REQ-ENG-49 doesn't cover, because no table can hold them. [coder]
 - REQ-LLM-7: A call MUST NOT freeze the console. It shows that it's waiting, Esc cancels it, and it times out: *proposed* 15 seconds in play and 120 in edit mode, both settable in `[models]`. A cancelled or timed-out call is a fallback, never an error screen. [console]
 
@@ -80,9 +94,11 @@ Rewrite of hallway (your-text-model on this machine):
 - REQ-LLM-19: An outline's proposal MAY link names the world doesn't define yet (`[[cellar stairs]]`); once accepted, they join the TO WRITE list (REQ-CON-57) like any other. A section heading whose tags name an unknown verb, state or thing MUST be flagged in the proposal before it's accepted. Exits stay the author's: the proposal MAY suggest them in a note, never write them. [console]
 - REQ-LLM-20: **Draw.** `/draw [thing] [request]` MUST propose an image of the thing, the room by default, from its description as shown in its current state, the request, and the world's image style (*proposed*: `world/styles/images.md`). Accepted, it's saved in the world (REQ-LLM-28) and linked from the thing's body as a Markdown image, so Obsidian and Hugo show it too (principle 9). Discarded drafts stay in the cache, so asking again with the same request shows the same draft without a new call. [console, coder]
 
+- REQ-LLM-33: **Test an improvisation.** `/improvise test <thing> <line>` MUST play one exchange *proposed* 5 times against the current game state and show the replies together, with the outcome each picked, so an author sees the range before shipping. Nothing it plays is kept. How to rein in a model that invents will come from playtesting (Bruce, 2026-12-03). [console]
+
 ## Play
 
-A character or object improvises only where its author wrote an `## Improvise:` section, and only when the player has turned models on for play (`play = true`). Otherwise play is exactly as it is today.
+A character or object improvises only where its author wrote an `## Improvise:` section, and only when the world's settings allow it and the player has turned models on (REQ-LLM-32). Otherwise play is exactly as it is today.
 
 ````markdown
 <!-- characters/marta.md -->
@@ -128,12 +144,15 @@ in hallway > /peek
   Saved: ~/.local/state/thwarter/images/3f9c1a2e.png
 ```
 
-- REQ-LLM-27: **Peek.** `/peek [thing]` MUST show a picture of the room, or of a thing the player can see, as it is now. An image the author accepted for that thing and state MUST be shown without a call. Otherwise, with models on, it draws one from REQ-LLM-15's context and the world's image style. With models off and no authored image, it says so in one line. Peek is a console command, not a story verb, so it never takes a turn or changes state. [console, coder]
+- REQ-LLM-27: **Peek.** `/peek [thing]` MUST show a picture of the room, or of a thing the player can see, as it is now. An image the author accepted for that thing and state MUST be shown without a call. Otherwise, when REQ-LLM-32 allows images in play, it draws one from REQ-LLM-15's context and the world's image style. With no authored image and no drawing allowed, it says so in one line. Peek is a console command, not a story verb, so it never takes a turn or changes state. [console, coder]
+- REQ-LLM-34: The bare word `peek` MUST be an alias of `examine` (`src/builtins/verbs.toml`), so "peek hole" reads as players meant it, while `/peek` shows a picture (Bruce, 2026-12-03). [coder]
 
 ## Images
 
 - REQ-LLM-28: An accepted authored image MUST be saved in the world, *proposed* `images/<id>.png`, or `images/<id>-<state>.png` for a state's version, so it travels with the world when it's packaged (REQ-CFG-7). Drafts and peek images MUST be cached under `$XDG_STATE_HOME/thwarter/images/`, named by a hash of everything that made them (world, thing, state, chapter, style, model and request), so the same moment shows the same picture. [coder]
 - REQ-LLM-29: The console MUST draw an image inline in a terminal that supports a graphics protocol (kitty, iTerm2, WezTerm), and otherwise open it in the system's image viewer. Either way it MUST print the file's path. [console]
+
+Peek is the main way a player sees a picture. Images an author places in the story, shown at a moment, a chapter or the start, are `design/ENGINE_IMPROVEMENTS.md` › Images in the story.
 
 ## Testing
 
@@ -149,9 +168,10 @@ in hallway > /peek
 
 ## Open questions
 
-1. **Does voice stay in voice?** A model may contradict the authored state, such as Marta mentioning a key she's never heard of. The context limits what it knows, but not what it invents. Should the console's edit mode offer a "play this exchange 5 times" check, so an author sees the range before shipping? *Proposed*: yes, as `/improvise test`, later.
-2. **NPC behaviour between turns.** Bruce's request named behaviour as well as dialogue. As written, a model only answers the player's actions. Should a character with an `## Improvise:` section also act on its own, on a clock (REQ-ENG-66), choosing from a list the same way? *Proposed*: later, on top of choose.
-3. **Should play show authored images on its own,** for instance on entering a room for the first time, or only on `/peek`? *Proposed*: only on `/peek` for now, since inline images are large in a terminal.
-4. **Is the first word of an unknown command story detail?** REQ-LLM-11 keeps it ("peek", "poke", "whereami") because that's what makes the log worth reviewing. A world's own verbs could hint at its story. *Proposed*: keep it.
-5. **The word `peek`.** Players typed "peek hole" meaning "look into". Making `/peek` a console command leaves the plain word free to become an alias of `examine` (`src/builtins/verbs.toml`). *Proposed*: do both.
-6. **Which hosted service comes second,** and does a hosted service in play need a stronger warning than REQ-LLM-4's, since a player's typing leaves the machine on every turn?
+1. ~~Does voice stay in voice?~~ Settled 2026-12-03 by Bruce: `/improvise test` (REQ-LLM-33), and mitigations come from playtesting.
+2. ~~NPC behaviour between turns~~ Settled 2026-12-03 by Bruce: later, through character cards, scenes and storylines (`design/ENGINE_IMPROVEMENTS.md`).
+3. ~~Should play show authored images on its own?~~ Settled 2026-12-03 by Bruce: mainly through `/peek`, and authors MAY also place images in the story, which needs its own constructs and sidebar behaviour (`design/ENGINE_IMPROVEMENTS.md` › Images in the story).
+4. ~~Is the first word of an unknown command story detail?~~ Settled 2026-12-03 by Bruce: keep it (REQ-LLM-11).
+5. ~~The word `peek`~~ Settled 2026-12-03 by Bruce: both, `/peek` and the alias (REQ-LLM-27, 34).
+6. ~~Which hosted service comes second?~~ Settled 2026-12-03 by Bruce: services are set by what they provide (REQ-LLM-1), an image service is likely second, and a finished game's settings say what play may use (REQ-LLM-32).
+7. Which image service comes second, and does a hosted service in play need a stronger warning than REQ-LLM-4's, since a player's typing would leave the machine on every turn?

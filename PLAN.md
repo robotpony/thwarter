@@ -100,6 +100,20 @@ Characters and objects improvise inside the author's limits, and players can pee
 - [ ] `## Improvise:` sections, voice and fallback [coder] (REQ-LLM-14, 15, 21 to 23, 25, 26)
 - [ ] Choose from an author's outcome list [coder] (REQ-LLM-24)
 - [ ] `/peek` [console, coder] (REQ-LLM-27)
+- [ ] The game's model settings in `world.toml` [coder] (REQ-LLM-32)
+- [ ] `/improvise test` [console] (REQ-LLM-33)
+- [ ] `peek` as an alias of `examine` [coder] (REQ-LLM-34)
+
+## Phase 13 · Engine improvements
+
+What the engine has been asked for but can't do yet, in one set of requirements (Bruce, 2026-12-03). Done when each section is agreed and built.
+
+- [ ] Review the engine improvements with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
+- [ ] Pictures in the story: Markdown images, when they show, blocks for clients [coder] (REQ-EI-1 to 5)
+- [ ] The PICTURE panel and `/pictures` [console] (REQ-EI-6)
+- [ ] Pictures in packages and installs [coder] (REQ-EI-7)
+- [ ] Specify character cards, scenes and storylines with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
+- [ ] Behaviour between turns, once those are agreed [coder] (`design/ENGINE_IMPROVEMENTS.md` › Behaviour between turns)
 
 ## Open questions
 
