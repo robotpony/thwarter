@@ -46,6 +46,8 @@ Bruce authors it with the console coder, starting now, using what exists and gro
 - [ ] Write the world: a short story that uses states, chapters, templates and a door [Bruce, console]
 - [ ] A transcript that plays it through [console] (REQ-CON-9)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
+- [ ] Decide principles 7, 11 and 12 and holes 1 to 4 with Bruce [commander, Bruce] (`design/GAPS.md`)
+- [ ] Clean up the commander's inconsistencies, then message the coders theirs [commander] (`design/GAPS.md` › Inconsistencies)
 
 ## Phase 8 · Text as data
 

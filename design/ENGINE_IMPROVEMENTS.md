@@ -53,7 +53,7 @@ The README promises character cards: who a character is, placed in a room or glo
 Bruce, 2026-12-03: fixed parts are the starting point, and characters will also need an arc, a way to change over time as the story does, which is still to be worked out (› Storylines and arcs). Players see a card only where the author asks for it, with syntax for that.
 
 ````markdown
-<!-- characters/marta.md -->
+<!-- npcs/marta.md -->
 ---
 id: marta
 title: Marta
@@ -94,8 +94,8 @@ Questions for review:
 Bruce, 2026-12-03: `dialogue_tree` is retired. A conversation is talk topics (REQ-PC-31, 32) written as Markdown sections, spread over several files so an author can work on it in chunks: defaults, base responses, then by chapter, by quest, and so on. One file per character won't hold a real story. YAML is for configuration, not writing (principles 10 and 11).
 
 ```
-characters/templates/townsfolk.md   defaults every townsperson shares
-characters/captain/
+npcs/templates/townsfolk.md   defaults every townsperson shares
+npcs/captain/
   index.md ......................... card, and base responses
   friendly.md ...................... what changes once he's friendly
   chapters/after-the-king.md ....... what he says in chapter 2

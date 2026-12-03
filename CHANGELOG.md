@@ -8,6 +8,7 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 
 ### Added
 
+- `design/GAPS.md`: a review of every working doc against the principles and each other (2026-12-03): where the design strains principles 1 to 11, twenty holes ranked by when `PLAN.md` needs them, and the contradictions, retired things and stale status to clean up, by lane. `design/DESIGN.md` indexes it and the two new requirement docs. Fixed with it: the model and engine-improvement examples put characters in `npcs/`, the default, and REQ-LLM-14 cites `WorldEngine::fill`.
 - `REQUIREMENTS.md` › 4. Principles: 10, the story comes in logical chunks, split across files and put back together by lineage; 11, Markdown for writing, YAML and TOML for configuration (Bruce, 2026-12-03).
 - `design/ENGINE_IMPROVEMENTS.md` › Conversations, REQ-EI-12 to 15: `dialogue_tree` is retired, and a conversation is talk topics spread across a character's template, base, states, chapter overlays and topic files, the most specific winning (Bruce, 2026-12-03). `design/CONTENT_REQUIREMENTS.md` › REQ-CF-5 drops the field.
 - `design/ENGINE_IMPROVEMENTS.md` › Character cards, REQ-EI-8 to 11: a card starts from `## Voice`, `## Knows`, `## Wants` and `## Won't`, kept out of the description and sent with every model call about the character; a state or chapter may change a part; players see a card only through an author's `## Card` section (Bruce, 2026-12-03). Character arcs join the storylines questions.

@@ -67,7 +67,7 @@ Bruce's rule (2026-12-02): results from the model are private, and local logs ho
 
 ## What the model sees
 
-- REQ-LLM-14: The engine MUST build each call's context from a fixed list per call kind (below), from the game or world as it is at that moment, with variables filled (REQ-ENG-49's `fill`). Anything not on the list isn't sent. [coder]
+- REQ-LLM-14: The engine MUST build each call's context from a fixed list per call kind (below), from the game or world as it is at that moment, with variables filled (`WorldEngine::fill`, REQ-CF-16). Anything not on the list isn't sent. [coder]
 - REQ-LLM-15: Play context MUST hold only what the player could know: the room's title and its description as shown now; the titles and states of the things the player can see; what the player holds; the chapter's title; the thing acted on, its description as shown and its `## Improvise:` guidance (REQ-LLM-21); what the player typed; and the last *proposed* 6 exchanges with that thing this game. It MUST NOT hold hidden or faint things not yet found, other rooms, later chapters, script source, frontmatter, other things' guidance, or author comments. [coder]
 - REQ-LLM-16: Authoring context MUST hold the thing worked on (its frontmatter, title and body, author comments marked as notes, REQ-CON-17), its area's title and description, the titles of the rooms its exits lead to, the chapter's notes, the style named (REQ-CON-18), and the author's request. [coder]
 
@@ -101,7 +101,7 @@ Rewrite of hallway (your-text-model on this machine):
 A character or object improvises only where its author wrote an `## Improvise:` section, and only when the world's settings allow it and the player has turned models on (REQ-LLM-32). Otherwise play is exactly as it is today.
 
 ````markdown
-<!-- characters/marta.md -->
+<!-- npcs/marta.md -->
 ---
 id: marta
 title: Marta
