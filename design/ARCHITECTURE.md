@@ -15,43 +15,43 @@ The library crate (`thwarter`) and binary crate (`thwart`) split along these lin
 
 ```
 src/
-├── bin/thwart.rs        # CLI entry point, argument parsing, dispatch
-├── console/              # The console: edit and play modes (design/CONSOLE_REQUIREMENTS.md)
-├── render.rs             # Room view text, shared by `thwart show` and the console
-├── writer/               # Round-trip file writer: edits frontmatter in place (REQ-ENG-7)
-├── models/               # Data structures, no behavior beyond simple constructors
-│   ├── world/            # Location, WorldGraph, Coordinate, GameObject
-│   ├── character/        # Character, Player, CharacterState
-│   ├── narrative/        # PlotPoint, NarrativeArc, GameState, StoryVariable
-│   └── game/              # Game, GameSession, Action
-├── engines/               # Behavior over the models
-│   ├── world_engine.rs    # Load, validate, and query the world graph
-│   ├── location_view.rs   # LocationView: what a room shows, for show and the console
-│   ├── character_engine.rs # Character placement and movement
-│   ├── narrative_engine.rs # Plot point and story variable state
-│   └── game_engine.rs      # Orchestrates the other three, processes actions
-├── parsers/
-│   ├── markdown_parser.rs  # Frontmatter + body parsing, dispatches on `type`
-│   └── metadata_parser.rs  # Standalone YAML/JSON/TOML parsing (config files)
-└── cli/
-    ├── commands/           # One file per subcommand
-    ├── config.rs           # thwart.toml / world.toml handling
-    └── output.rs           # Text/JSON/YAML output formatting
+  bin/thwart.rs ............ CLI entry point, argument parsing, dispatch
+  console/ ................. the console: edit and play modes (design/CONSOLE_REQUIREMENTS.md)
+  render.rs ................ room view and play text, shared by `thwart show` and the console
+  writer/ .................. round-trip file writer: edits frontmatter in place (REQ-ENG-7)
+  packaging.rs ............. `thwart package` and `install` archives
+  settings.rs .............. personal config and the XDG folders
+  worlds.rs ................ finding worlds and the default world
+  builtins/ ................ compiled-in templates, commands, question sets, text tables, verb aliases
+  models/ .................. data structures: world, character, narrative, game (PlayState, PlayAction)
+  engines/
+    world_engine.rs ........ load, validate and query the world
+    bundles.rs, layers.rs .. bundles, states, chapters and the layers a thing is built from
+    game_engine.rs ......... play: actions, replies, saves
+    player_commands.rs ..... the parser every client shares
+    turn.rs ................ each turn's tags and the outcomes replies match
+    scripts.rs ............. sandboxed Rhai actions
+    clock.rs ............... clocks, game time and the seed
+    variables.rs, texts.rs . {{ variables }} and the text tables
+    location_view.rs, map.rs, search.rs, questions.rs, verbs.rs, persona.rs, saves.rs, ...
+    character_engine.rs, narrative_engine.rs  models with little behaviour yet
+  parsers/ ................. frontmatter and body parsing, config files
+  cli/ ..................... subcommands, thwart.toml, output formats
 ```
 
 ## Engine responsibilities
 
-**World Engine.** Owns the `WorldGraph` (locations and their connections) and, pragmatically, the object table (there's no separate Object Engine; objects don't have enough independent behavior to justify one, and their spatial placement is a world-graph concern). `load_world` walks a directory, parses every `.md` file, and sorts locations/objects/characters accordingly, character parsing results are handed back to the caller rather than stored here, since character placement is `CharacterEngine`'s job.
+**World Engine.** Owns the `WorldGraph` (locations and their connections) and, pragmatically, the object table (there's no separate Object Engine; objects don't have enough independent behavior to justify one, and their spatial placement is a world-graph concern). `load_world` walks a directory, parses every `.md` file, and sorts each into its role (REQ-ENG-10). It keeps character cards too, for lookups such as names in the room view; placement is still `CharacterEngine`'s job.
 
 **Character Engine.** Owns loaded `Character` definitions and their live `CharacterState` (current location, mood, health). Takes parsed `Character` values from a `WorldEngine::load_world` call; the two engines don't parse independently of each other.
 
 **Narrative Engine.** Owns `GameState` (story variables, completed plot points), the plot point registry, and narrative arc registry. Plot point triggering checks prerequisites; consequence *execution* (what actually happens when a plot point fires) is not implemented.
 
-**Game Engine.** Orchestrates the other three and processes player `Action`s (move, take, look, examine, ...). Action dispatch exists; the actual effects of each action type do not.
+**Game Engine.** Runs play: it parses a typed line, acts on `PlayState` and replies; the status table's `GameEngine` row lists what works.
 
 ## Console interface
 
-The engine's interface to the console (`design/ENGINE_REQUIREMENTS.md` › REQ-ENG-9), as agreed between the coder and the console coder on 2026-11-23. The Phase 2 part is built; play state and action results come with Phase 4.
+The engine's interface to the console (`design/ENGINE_REQUIREMENTS.md` › REQ-ENG-9), as agreed between the coder and the console coder on 2026-11-23. Built; the play part follows below.
 
 ```rust
 // thwarter::engines (src/engines/location_view.rs)
@@ -71,20 +71,23 @@ thwarter::console::run(world_path: &Path, mode: Mode) -> anyhow::Result<()>  // 
 - Exits are listed in compass order, then other directions A to Z.
 - An `EntityRef` with no `name` has no card: scenery for an object (REQ-CF-8), a missing character for a character.
 - `problems` is `validate`'s check, also used by `/reload` (REQ-CON-7).
-- `render_location` gains a style argument (author or player view) in Phase 4.
+- `render_location_as` takes a style, author or player view (`RenderStyle`).
 
-### Play (Phase 4, 0.7.0)
+### Play
+
+Abbreviated; the full types are in `src/models/game/play.rs`.
 
 ```rust
 // models::game
 pub struct PlayState {
-    location: String, inventory: Vec<String>,
-    taken: BTreeMap<String, Vec<String>>,          // room -> objects taken from it
-    flags: BTreeMap<String, serde_yaml::Value>,    // unused until narrative state
+    location, inventory, taken,      // taken: room -> objects taken from it
+    states, chapter, values, visits, turn, noticed, held,
+    last_action, seed, entered, clocked, it,
 }
-pub enum PlayAction { Look, Go(String), Take(String), Examine(String), Inventory }
-pub struct ActionResult { text: String, changes: Vec<Change>, note: Option<String> }  // note: author-only detail
-pub enum Change { Moved { from, to }, Took { object, from } }
+pub enum PlayAction { Look, Go, Take, Examine, Inventory, Search, Drop, TakeAll, Wait, Verb,
+                      Again, Give, Talk, Ask, Where, LookToward, Use }
+pub struct ActionResult { text: String, changes: Vec<Change>, note: Option<String>, topics }  // note: author-only detail
+pub enum Change { Moved, Took, Dropped, Gave, Became, EnteredChapter, Kept, Noticed, Set }
 
 // engines
 GameEngine::start(&self, &WorldEngine, location) -> Result<PlayState>
@@ -102,7 +105,7 @@ render::RenderStyle { Author, Player }; render_location_as(&LocationView, Render
 - `take` needs a card and a `weight` other than `immovable`. Scenery can be examined but not taken.
 - Nouns match by id, then title, then a unique word. A tie gets a "Which do you mean" reply.
 - `text` always reads as the game; author-only detail goes in `note` (REQ-CON-10).
-- Saves are YAML marked `thwarter_save: 1`, written atomically to a path the console chooses (REQ-CON-11). Loading reconciles the save with the current world and returns warnings for anything that's gone.
+- Saves are YAML marked `thwarter_save: 2` (version 1 still loads), written atomically to a path the console chooses (REQ-CON-11). Loading reconciles the save with the current world and returns warnings for anything that's gone.
 
 ## File writer
 
@@ -116,7 +119,7 @@ enum Edit { SetScalar, SetList, SetMapEntry, RemoveMapEntry, RemoveKey, SetBody,
 ```
 
 - It edits the frontmatter as text, one key's lines at a time, and never re-serializes the file. After every edit it re-parses: the edited field must have the new value and every other top-level key must parse exactly as before, or the edit is refused and the file is untouched. Saves are atomic (temp file, then rename) and keep the file's permissions.
-- It handles the shapes `design/CONTENT_FORMAT.md` uses: one-line scalars, flow and block string lists, and one-level block maps. Block scalars, non-empty flow maps, nested list items and anchors are refused at the key being edited; `ReplaceAll` is the way around that. `relationships` and `actions` (lists of single-key maps) can only be changed with `ReplaceAll` for now.
+- It handles the shapes `design/CONTENT_FORMAT.md` uses: one-line scalars, flow and block string lists, and one-level block maps. Block scalars, non-empty flow maps, nested list items and anchors are refused at the key being edited; `ReplaceAll` is the way around that. `relationships` (a list of single-key maps) and `actions` (a map of maps) can only be changed with `ReplaceAll` for now.
 - An added list follows the file's existing style: block if the file already has a block list, flow otherwise. Added keys go in field-table order, from `parsers::known_keys`.
 - It refuses changes to `id` or `type`, and edits to an id defined in more than one file. An id can't contain `..`, empty, hidden or absolute segments, backslashes or colons, and any path that resolves outside the world is refused, symlinks included.
 - The engine records which file each id came from (`WorldEngine::sources`, `source_path`, `EntityKind`). Ids are unique within a kind; a location and an object may share one, with a warning (`WorldEngine::shared_ids`).

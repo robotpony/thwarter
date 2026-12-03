@@ -1,6 +1,6 @@
 # Sections: content shown by game state
 
-Status: Agreed in outline by Bruce, 2026-11-23, to be tested on real content. Bruce set the principles and the model, and answered the open points through the console coder's session and directly; the commander wrote it up and filled the gaps, marked *proposed*. Reading sections and matching them against each turn's game state are built (2dad20b and ce4c62e, 0.46.0, REQ-ENG-35 and 36), and the editor draws them (f959c28). Scripts, outcomes, `keep` and `connects:` are built too (f84f5d5, 0.48.0), and `@name` shows as a name in play (7437e1f). Not built: tags on other things' states and values, mechanics in `thwarter` blocks, and default-reply lists. Once the trial confirms it, this folds into `design/CONTENT_REQUIREMENTS.md` and `design/STATES.md`, and this file goes in `CHANGELOG.md` › Removed.
+Status: Agreed in outline by Bruce, 2026-11-23, to be tested on real content. Bruce set the principles and the model, and answered the open points through the console coder's session and directly; the commander wrote it up and filled the gaps, marked *proposed*. Reading sections and matching them against each turn's game state are built (2dad20b and ce4c62e, 0.46.0, REQ-ENG-35 and 36), and the editor draws them (f959c28). Scripts, outcomes, `keep` and `connects:` are built too (f84f5d5, 0.48.0), and `@name` shows as a name in play (7437e1f). Also built: `@thing:state` tags (0.93.0), `## When: #nothing` default replies, and ` ```thwarter ` blocks in `talk` and `ask` replies. Not built: value tags, blocks in other reply sections, and the cascade and replacing descriptions settled on 2026-12-03. Once the trial confirms it, this folds into `design/CONTENT_REQUIREMENTS.md` and `design/STATES.md`, and this file goes in `CHANGELOG.md` › Removed.
 
 ## Summary
 
@@ -144,7 +144,7 @@ States come from bundles (Bruce: "bundles are simpler"). A state exists because 
 - `#` means a state and `@` means a thing, and neither searches the other's names (Bruce). So `#open` is always a state or the action of that name, and `@window` is always a thing; a state and a thing can share a name without clashing.
 - `@id` in prose names a thing; in play it shows as the thing's name (`@guard-captain` → Captain Marcus). Object, character and door ids are unique across the world (REQ-CF-22), so `@` always means one thing.
 - `#name` in prose is also an ordinary tag (REQ-CF-30).
-- `[[ ]]` and `[]()` links are for locations (Bruce). *Proposed*: a link still resolves to any kind of thing, as REQ-CF-29 says, since Obsidian needs that; the convention is links for places and `@` for characters.
+- `[[ ]]` and `[]()` links are for locations (Bruce). A link still resolves to any kind of thing, as REQ-CF-29 requires, since Obsidian needs that; the convention is links for places and `@` for characters.
 
 ### Hugo
 

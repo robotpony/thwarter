@@ -1,6 +1,6 @@
 # Thwarter Interactive Fiction
 
-Thwarter is a Hugo style engine for interactive fiction (IF), driven by Markdown files and YAML/JSON metadata. The system breaks down storytelling into components that can be reused like variables, including maps, alternative text, and other common IF mechanisms.
+Thwarter is a Hugo style engine for interactive fiction (IF), driven by Markdown files with YAML frontmatter, and TOML for settings. The system breaks down storytelling into components that can be reused like variables, including maps, alternative text, and other common IF mechanisms.
 
 ## Architecture
 
@@ -16,7 +16,7 @@ Thwarter is a Hugo style engine for interactive fiction (IF), driven by Markdown
 - URIs are world locations that read well to humans
 - Concepts for rooms, objects, NPCs, locations, etc.
 
-See `design/ARCHITECTURE.md` for what's actually implemented today versus still planned; several of the above (plot points, narrative arcs, dialogue) exist as data models but have no working engine behind them yet.
+See `design/ARCHITECTURE.md` for what's actually implemented today versus still planned; plot points and narrative arcs exist as data models with no engine behind them yet. Storylines, character cards and conversations are being designed in `design/ENGINE_IMPROVEMENTS.md`.
 
 ### Modules and services
 
@@ -71,18 +71,19 @@ Each author's content lives under their own name, so a single repo can hold more
 
 ```
 authors/
-└── mx/
-    └── test-world/
-        ├── world.toml          # Tool settings
-        ├── world/
-        │   └── index.md        # The world: title, author, starting room
-        ├── bedroom.md          # Location files
-        ├── closet.md
-        ├── hallway.md
-        └── objects/
-            ├── walls.md        # Object files
-            └── photo-1.md
-thwart.toml                     # CLI preferences, including an optional default world path
+  mx/
+    test-world/
+      world.toml ............. tool and play settings
+      bedroom.md ............. location files
+      hallway.md
+      cellar.md
+      Master Bedroom.md
+      objects/
+        lantern.md ........... an object file
+        wallpaper/ ........... an object bundle: index.md and a file per state
+      doors/
+        trapdoor/ ............ a door bundle
+thwart.toml .................. CLI preferences, including an optional default world path
 ```
 
 ### Example Location File
@@ -95,11 +96,11 @@ id: bedroom
 title: Bedroom
 type: location
 connections:
-  north: closet
-objects: [chair, bed, old-shirt]
+  west: door-bedroom-hallway-west
+objects: [table, tshirt, desk]
 ---
 
-You are in a small bedroom. It's not all that interesting, yet here you are.
+You find yourself in an old spare bedroom. You're not entirely sure why you're here, so you pause and take in your surroundings while you think.
 ```
 
 #### Future components that are out of scope

@@ -1,6 +1,6 @@
 # Decisions
 
-Decision records for choices that would be expensive to silently reverse. Newest first.
+Decision records for choices that would be expensive to silently reverse. Oldest first.
 
 ---
 
@@ -10,7 +10,7 @@ Decision records for choices that would be expensive to silently reverse. Newest
 
 **Context:** The project needed a CLI tool that loads, validates, and eventually serves an interactive fiction world graph from Markdown files. Startup time and single-binary distribution mattered because the tool is meant to run frequently during authoring (every save, potentially), by authors who shouldn't need a language runtime installed.
 
-**Options considered:** Not formally recorded at the time this decision was made. The original design doc stated Rust's benefits but didn't document what else was weighed against it (a scripting language with a packaged runtime, e.g. Go, was the most likely alternative given the same startup-time and single-binary goals). Recorded here as a gap rather than reconstructed after the fact.
+**Options considered:** Not formally recorded at the time this decision was made. The original design doc stated Rust's benefits but didn't document what else was weighed against it (another compiled language with single-binary builds, such as Go, was the most likely alternative given the same startup-time and single-binary goals). Recorded here as a gap rather than reconstructed after the fact.
 
 **Rationale:**
 - Startup time: a compiled binary starts in single-digit milliseconds, well under the <1s target for CLI tools run on every save

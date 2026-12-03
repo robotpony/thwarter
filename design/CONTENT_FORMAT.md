@@ -4,7 +4,7 @@ This is the single source of truth for how world content is written. `README.md`
 
 ## Summary
 
-Every content file is a Markdown file with YAML frontmatter at the top (Hugo-standard), followed by a body of plain prose. The frontmatter's `type` field decides how the rest of the file is interpreted: `location`, `character`, or `object`.
+Every content file is a Markdown file with YAML frontmatter at the top (Hugo-standard), followed by a body of plain prose. The frontmatter's `type` field decides how the rest of the file is interpreted: a thing is a `location`, `character`, `object` or `door`, and the world's other files are `world`, `story`, `author`, `questions` and `command` (`design/CONTENT_REQUIREMENTS.md` › REQ-CF-2).
 
 ```
 ---
@@ -34,11 +34,11 @@ This repo's first pass put frontmatter at the *end* of the file. That matched ne
 |---|---|---|
 | `id` | yes | Stable identifier. By convention, matches the file's path relative to the world root, without extension (`castle/courtyard`, `npcs/king` → `king`, see note below). The loader allows any path; `thwart validate` warns when a location's `id` isn't its path. |
 | `title` | yes | Human-readable name. |
-| `type` | yes | `location`, `character`, or `object`. |
+| `type` | yes | `location`, `character`, `object` or `door`. |
 
 ## Keys, order and file locations
 
-Keys are lowercase and case-sensitive. The loader ignores a key it doesn't know, so `Inventory:` is dropped rather than read as `inventory:`; `thwart validate` should warn about a key that differs only in case from a known one (`PLAN.md` › Phase 3). Objects may carry any extra keys (see `type: object`), so only the case check applies to them.
+Keys are lowercase and case-sensitive. The loader ignores a key it doesn't know, so `Inventory:` is dropped rather than read as `inventory:`; `thwart validate` warns about a key that differs only in case from a known one. Objects may carry any extra keys (see `type: object`), so only the case check applies to them.
 
 When a tool writes a file, it writes the keys in the order of this document's tables: `id`, `title`, `type`, then the type's own fields in table order, then any extra keys in the order they already had. Editing a file keeps its existing order; only a key being added is placed by this rule.
 
@@ -47,7 +47,7 @@ A new entity's file goes where its `id` says:
 - a character at `npcs/<id>.md`, whatever its `character_type`
 - an object at `objects/<id>.md`
 
-Existing files can live anywhere in the world; the loader finds them by walking the directory and keeps track of which file each `id` came from. An `id` must be unique within its type; a location and an object may share one, but `thwart validate` should warn when they do, since the console's `go <name>` can't tell them apart (`PLAN.md` › Phase 3). These defaults match the test world (decided by the commander, 2026-11-23; Bruce may change them).
+Existing files can live anywhere in the world; the loader finds them by walking the directory and keeps track of which file each `id` came from. An `id` must be unique within its type; a location and an object may share one, and `thwart validate` warns when they do, since the console's `go <name>` can't tell them apart. These defaults match the test world (decided by the commander, 2026-11-23; Bruce may change them).
 
 ## `type: location`
 
@@ -65,7 +65,6 @@ Existing files can live anywhere in the world; the loader finds them by walking 
 | `character_type` | no, defaults to `npc` | `npc`, `player`, `villain`, or `hero`. |
 | `default_location` | no | Location `id` the character starts at. |
 | `attributes` | no | Map of name to integer, e.g. `health: 80`. |
-| `dialogue_tree` | no | Reference to a dialogue file. Format not yet specified; dialogue authoring is P1 (see `design/ARCHITECTURE.md`). |
 | `inventory` | no | List of object `id`s the character starts carrying. |
 | `relationships` | no | List of single-key maps, other character `id` to a free-text relationship label: `- king: loyal`. |
 
@@ -426,7 +425,7 @@ Nothing moves.
 
 Limits today:
 - A verb is one word. `turn on` and `look under` wait on multi-word verbs (`PLAN.md` › Phase 6).
-- A world's verb can't replace a built-in (`take`, `go`, `look` and the rest, `design/PLAYER_COMMANDS.md`) for one thing. A `## When: #take` section rewords the built-in reply but doesn't change what happens. `refuse: true` is planned for that (`design/PLAYER_COMMANDS.md` › Open question 3). `search <thing>` is the exception, and goes to the thing's own action.
+- A world's verb can't replace a built-in (`take`, `go`, `look` and the rest, `design/PLAYER_COMMANDS.md`) for one thing. A `## When: #take` section rewords the built-in reply but doesn't change what happens. `refuse: true` is settled for that and not built yet (`design/PLAYER_COMMANDS.md` › Open question 3). `search <thing>` is the exception, and goes to the thing's own action.
 - `#refused` and `#acted` can't name the verb, so a thing with two verbs that can be refused gives both the same refusal (`BUGS.md`).
 - A ` ```rhai ` block below a `## When:` heading is ignored without a warning (`BUGS.md`).
 - Before it's revealed, a hidden thing still answers a verb without `requires:` if the player names it exactly (`design/STATES.md` › Hidden things). Here, `knock safe` works before the portrait falls, and `spin safe` doesn't.
@@ -526,17 +525,11 @@ The built-in replies ("Take what?", "The chest won't budge.") are `world.toml`'s
 
 A world adds its own words for verbs in `world.toml`'s `[verbs]` table, `alias = "verb"` (`yank = "pull"`), on top of the built-in aliases in `src/builtins/verbs.toml` (`l`, `x`, `get`, `i` and the rest). `validate` warns about an alias that is a direction or a built-in verb, or whose verb nothing knows (`design/PLAYER_COMMANDS.md` › REQ-PC-6).
 
-## What the loader does today
+## What the loader does
 
-`WorldEngine::load_world` walks a world directory, parses every `.md` file, and:
-- Fails the individual file (collected as an error, not an abort) if `type` is missing or unrecognized, or if a type-required field is missing
-- Loads `location` files into the world graph
-- Loads `object` files into an object table
-- Returns `character` files for the caller to hand to `CharacterEngine`
-
-`thwart validate` reports every file that failed to parse, plus every connection that points at a location `id` that was never loaded.
+How the loader sorts a world's files into things, bundles, states, chapters, overlays, areas and `world/` files is `design/ENGINE_REQUIREMENTS.md` › REQ-ENG-10; what it builds today is `design/ARCHITECTURE.md`'s status table. A file that fails to parse is collected as an error, never an abort, and `thwart validate` reports it with every other problem and warning.
 
 ## What's still open
 
 - **Objects without cards are scenery.** A location's `objects: [...]` or a character's `inventory: [...]` can name an object `id` with no file. That's allowed: the object is scenery with a name only, and the console creates its card the first time an author edits it (`design/CONTENT_REQUIREMENTS.md` › REQ-CF-8). Tools should label it "no card", not report it as missing. A card created this way starts with `object_type: scenery`, a `title` made from the id in sentence case (`stone-bench` → "Stone bench"), and an empty body (decided by the commander, 2026-11-23).
-- **Dialogue tree format is unspecified.** `dialogue_tree` is loaded as an opaque string. What it points to, and how it's structured, is undecided.
+- **Conversations** are being designed as talk topics in Markdown sections spread across files; `dialogue_tree` is retired (`design/ENGINE_IMPROVEMENTS.md` › Conversations).

@@ -22,8 +22,8 @@ For anything beyond this orientation, prefer these over re-deriving from source:
 - `design/` - Design documents and technical specifications
 - `PLAN.md` - Phased work queue; `BUGS.md` - defect log; `CHANGELOG.md` - changes, plus a record of removed and replaced files
 - `authors/<author>/<world-name>/` - World content, one directory per author. The shipped example is `authors/mx/test-world/`.
-  - Example locations: `bedroom.md`, `hallway.md`
-  - Object files: `objects/walls.md`, `objects/photo-1.md`
+  - Example locations: `bedroom.md`, `hallway.md`, `cellar.md`
+  - Objects and doors, some as bundles with states: `objects/lantern.md`, `objects/wallpaper/`, `doors/trapdoor/`
   - Tests use their own fixture worlds under `tests/`, never this one, since Bruce rewrites it
   - World configuration: `world.toml`
 
@@ -90,6 +90,6 @@ A coder who fixes a bug or finishes a task ticks it in `PLAN.md` or moves it to 
 
 Do not mark a `PLAN.md` item done without also updating `design/ARCHITECTURE.md`'s implementation status table to match; docs drifting from the code is the problem the August 2026 audit fixed (`CHANGELOG.md` › 0.1.0). Treat `design/ARCHITECTURE.md` as authoritative on what works; this section is a summary of it, not an independent claim.
 
-**Current state** (0.89): builds, over 300 unit tests plus console transcripts and a guard test that keeps text out of the code. `validate`, `show`, `map` and `search` do real work; `thwart new` starts a world; `thwart edit` and `thwart play` open the console for writing and playing, with a world picker when no world is given; `package` and `install` share worlds. Play matches `## When:` sections against the game state, runs Rhai scripts, forgives verbs (aliases, prefixes, did-you-mean), and has doors, keys, objects that hold objects, `drop`, `give`, `talk` with topics, `ask`, `take all`, `wait`, `again` and `it`. The console makes doors, asks question sets, shows the running game in `game/`, and places new things by scope. Every sentence play and the console write comes from a text table a world or author can reword. `debug` reports itself as not implemented.
+**Current state** (0.102): builds, over 340 unit tests plus console transcripts and a guard test that keeps text out of the code. `validate`, `show`, `map` and `search` do real work; `thwart new` starts a world; `thwart edit` and `thwart play` open the console for writing and playing, with a world picker when no world is given; `package` and `install` share worlds. Play matches `## When:` sections against the game state, runs Rhai scripts, forgives verbs (aliases, prefixes, did-you-mean), and has doors, keys, objects that hold objects, `drop`, `give`, `talk` with topics, `ask`, `take all`, `wait`, `again`, `it`, the story verbs, and clocks with game time and weather. The console makes doors, edits a bundle as one document with a section per state or chapter, has `/state` and `/chapter`, a quick menu and sidebar clicks, asks question sets, shows the running game in `game/`, and places new things by scope. Every sentence play and the console write comes from a text table a world or author can reword. `debug` reports itself as not implemented.
 
-**Next**: `PLAN.md` › Phase 7's story verbs and Phase 5's console items, while Bruce writes Phase 7's sample world.
+**Next**: `PLAN.md` › Phase 7: Bruce's sample world, and the engine changes it now needs (cascading text, `## Here`, value tags, sections replacing the description, the `#` name warning). Language models (Phases 9 and 12, `design/MODEL_REQUIREMENTS.md`) and engine improvements (Phase 13, `design/ENGINE_IMPROVEMENTS.md`) are specified and waiting; `design/GAPS.md` lists the holes and inconsistencies still open.

@@ -6,7 +6,7 @@ This document defines the command-style interface for the Thwarter command line 
 
 ## Status
 
-For what's built, see the implementation status table in `design/ARCHITECTURE.md`. As of 0.62: `validate`, `show`, `map` and `search` do real work; `edit` and `play` open the console (`design/CONSOLE_REQUIREMENTS.md`); `package`, `install` and `installed` share worlds (`design/CLI_REQUIREMENTS.md` › REQ-CLI-12 to 16); `debug` says it isn't implemented. `go`, `do`, `test` and `create` were never built, and the console replaced them: playing is `thwart play`, making things is `/new` and `/add` in `thwart edit`, and tests are console transcripts. Their sections below are kept as ideas, marked *not planned*.
+For what's built, see the implementation status table in `design/ARCHITECTURE.md`. `validate`, `show`, `map` and `search` do real work; `new` starts a world; `edit` and `play` open the console (`design/CONSOLE_REQUIREMENTS.md`); `package`, `install` and `installed` share worlds (`design/CLI_REQUIREMENTS.md` › REQ-CLI-12 to 16); `debug` says it isn't implemented. `go`, `do`, `test` and `create` were never built, and the console replaced them: playing is `thwart play`, making things is `/new` and `/add` in `thwart edit`, and tests are console transcripts. Their sections below are kept as ideas, each marked *not planned*.
 
 ## Command Structure
 
@@ -29,7 +29,7 @@ thwart show [location] [options]
 
 **Examples:**
 ```bash
-thwart show                                    # Show current player state
+thwart show                                    # Show the world: title, start, player, counts
 thwart show castle/throne-room                 # Show specific location state
 thwart show castle/vault --state open --chapter after-the-king  # One version of a thing
 thwart show master-sword                       # Any thing, by id or link
@@ -50,6 +50,8 @@ thwart show --format=json                      # Output as JSON
 ```bash
 thwart go <location> [options]
 ```
+
+*Not planned*: `thwart play` covers this.
 
 **Examples:**
 ```bash
@@ -229,7 +231,7 @@ thwart create world --name="My Adventure"    # Generate new world structure
 
 These options work with all commands:
 
-- `--world=<path>` - Specify world directory (default: current directory)
+- `--world=<path>` - Specify world directory (default: a configured world, else the world the current folder is in; REQ-CLI-21)
 - `--config=<file>` - Use custom configuration file
 - `--quiet` - Suppress non-essential output
 - `--verbose` - Enable verbose output
@@ -273,12 +275,7 @@ exits = "You can go {or}."
 ## Error Handling
 
 ### Exit Codes
-- `0` - Success
-- `1` - General error
-- `2` - Command line argument error
-- `3` - World file validation error
-- `4` - Missing file/location error
-- `5` - Game state error
+`thwart` exits `0` on success and `1` on any failure; clap's own argument errors exit `2`. Separate codes for validation, missing files and game state (`3` to `5`) are an idea, not built.
 
 ### Error Output
 All errors are written to stderr with structured format:

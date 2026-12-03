@@ -4,7 +4,7 @@ The command language every client shares (Bruce, 2026-11-23): what a player can 
 
 The console's play mode is one such client. Its own commands (`/edit`, `/play here` and the rest) are in `design/CONSOLE_REQUIREMENTS.md`, not here.
 
-Owner: commander. Ids: REQ-PC. Each requirement says whether it's built, as of 0.62.1.
+Owner: commander. Ids: REQ-PC. Each requirement says whether it's built.
 
 ## Summary
 
@@ -75,7 +75,7 @@ Commands about the game rather than in the story start with `/`, so a world's ve
 
 ## Asked for in playtesting
 
-From the console's unknown-input log, 2026-11-23, at Bruce's request. *Proposed*, queued behind his playtest of both modes.
+From the console's unknown-input log, 2026-11-23, at Bruce's request; each says whether it's built.
 
 - REQ-PC-21: `where` and `where am i` MUST name the current location, in play and in the console's edit mode. Logged: "where am i?" *Built*: play in d836d0d (0.81.0), edit mode in 5993d29 (0.81.1).
 - REQ-PC-22: `enter <place>` MUST be an alias of `go <place>`, and `go` also finds an exit by the room it leads to (`enter the vault`). Logged: "enter closet". *Built* in d836d0d.

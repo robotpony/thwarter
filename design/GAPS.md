@@ -107,44 +107,44 @@ What collides: a state, a chapter, a reason and a topic share one namespace with
 
 | # | What | Sides | Lane |
 |---|---|---|---|
-| 1 | Security says "Thwarter never runs code from a world"; worlds run sandboxed Rhai, and world commands can be Rhai. §7 should name the sandbox as the boundary. | `REQUIREMENTS.md:90`; REQ-ENG-38; REQ-CON-54; `design/SECTIONS.md:88` | commander |
-| 2 | ~~Door ids~~ (console examples fixed in 101206f; STATES:279 still to fix): `door-<room>-<room>`, sorted, in code and REQ-ENG-47; `door-<from>-<to>-<direction>` in STATES; a third form in the console's examples. | `design/ENGINE_REQUIREMENTS.md:100`, `src/engines/mod.rs:37`; `design/STATES.md:279`; `design/CONSOLE_REQUIREMENTS.md:89` | commander, console |
+| 1 | ~~Security~~ (fixed: §7 names the Rhai sandbox as the boundary) said "Thwarter never runs code from a world"; worlds run sandboxed Rhai, and world commands can be Rhai. §7 should name the sandbox as the boundary. | `REQUIREMENTS.md:90`; REQ-ENG-38; REQ-CON-54; `design/SECTIONS.md:88` | commander |
+| 2 | ~~Door ids~~ (console examples fixed in 101206f; STATES fixed): `door-<room>-<room>`, sorted, in code and REQ-ENG-47; `door-<from>-<to>-<direction>` in STATES; a third form in the console's examples. | `design/ENGINE_REQUIREMENTS.md:100`, `src/engines/mod.rs:37`; `design/STATES.md:279`; `design/CONSOLE_REQUIREMENTS.md:89` | commander, console |
 | 3 | ~~First run~~ (101206f: REQ-CON-34, 35 say planned, not built; PLAN is current): PLAN asks who's writing and plans `/author`; REQ-CON-34 and 35 say no first-run ask and `/author` waits; ARCHITECTURE says both exist; there's no `/author` command. | `PLAN.md:75`; `design/CONSOLE_REQUIREMENTS.md:252-253`; `design/ARCHITECTURE.md:153` | commander, console |
-| 4 | `world.toml` holds title, author and start (REQ-CFG-2, REQ-WS-3), or tool settings only (REQ-CF-20, STATES, CLI_DESIGN). | `REQUIREMENTS.md:61`; `design/CONTENT_REQUIREMENTS.md:24` against `:48` | commander |
+| 4 | ~~`world.toml`~~ (fixed: REQ-CFG-2, REQ-WS-3 and REQ-CF-20 say tool and play settings only) held title, author and start (REQ-CFG-2, REQ-WS-3), or tool settings only (REQ-CF-20, STATES, CLI_DESIGN). | `REQUIREMENTS.md:61`; `design/CONTENT_REQUIREMENTS.md:24` against `:48` | commander |
 | 5 | What a bundle may hold: REQ-ENG-11 (states, `chapters/`, `templates/`, nothing else) against REQ-ENG-65 (`objects/`, `npcs/`, `doors/`, and drops `templates/`); neither has `actions.rhai`. | `design/ENGINE_REQUIREMENTS.md:23`, `:72`, `:86` | coder |
 | 6 | Where a thing's id comes from (› Principles, 2). | `design/ENGINE_REQUIREMENTS.md:24`, `:76`; `design/STATES.md:49` | coder, commander |
 | 7 | The text guard: REQ-ENG-58's capital-and-punctuation rule against ENGINE_TEXT's two-or-more-words rule; `text(table, key, &args)` against `text(key, &args)`. | `design/ENGINE_REQUIREMENTS.md:102`, `:104`; `design/ENGINE_TEXT.md:22`, `:63` | coder |
-| 8 | Where `thwart.toml` lives: global (REQ-CFG-1) or the current folder (REQ-CLI-21); CLI_DESIGN's `--world` default against REQ-CLI-21's search. | `REQUIREMENTS.md:60`; `design/CLI_REQUIREMENTS.md:11`; `design/CLI_DESIGN.md:232` | commander, coder |
-| 9 | Layer order: REQ-CF-12 leaves templates out, REQ-ENG-15 has them. | `design/CONTENT_REQUIREMENTS.md:40`; `design/ENGINE_REQUIREMENTS.md:33` | commander |
+| 8 | Where `thwart.toml` lives (REQ-CFG-1 and CLI_DESIGN fixed to the folder search, as `worlds.rs` reads it; nothing left for the coder): global (REQ-CFG-1) or the current folder (REQ-CLI-21); CLI_DESIGN's `--world` default against REQ-CLI-21's search. | `REQUIREMENTS.md:60`; `design/CLI_REQUIREMENTS.md:11`; `design/CLI_DESIGN.md:232` | commander, coder |
+| 9 | ~~Layer order~~ (fixed: REQ-CF-12 has templates): REQ-CF-12 leaves templates out, REQ-ENG-15 has them. | `design/CONTENT_REQUIREMENTS.md:40`; `design/ENGINE_REQUIREMENTS.md:33` | commander |
 | 10 | ~~Rewrite is specified twice~~ (101206f: REQ-CON-13 keeps passages, points to REQ-LLM-17 for files) (REQ-CON-13 and REQ-LLM-17) and scheduled twice. | `design/CONSOLE_REQUIREMENTS.md:118`; `design/MODEL_REQUIREMENTS.md:92`; `PLAN.md:64`, `:66` | commander, console |
 | 11 | ~~The ARCHITECTURE status table~~ (101206f) said `/remove`, TO WRITE, asked question sets, saved input history and the quick menu's chapter entry aren't built; they are. | `design/ARCHITECTURE.md:142`, `:156-159` | console |
-| 12 | Save version: `thwarter_save: 1` and `2` in the same doc. | `design/ARCHITECTURE.md:105`, `:152` | commander |
-| 13 | CLI exit codes 2 to 5 in CLI_DESIGN; the binary returns success or failure only. | `design/CLI_DESIGN.md:276-281` | commander |
-| 14 | TESTING says pushes touching only root `*.md` or `design/` skip tests; the hook skips any `.md` outside `src/` and `tests/`. | `TESTING.md:69`; `.githooks/pre-push:24-25` | commander |
-| 15 | DECISIONS gives the rejected alternative as "e.g. Go"; REQUIREMENTS calls it a compiled-to-native scripting language. | `design/DECISIONS.md:13`; `REQUIREMENTS.md:77` | commander |
+| 12 | ~~Save version~~ (fixed): `thwarter_save: 1` and `2` in the same doc. | `design/ARCHITECTURE.md:105`, `:152` | commander |
+| 13 | ~~CLI exit codes~~ (fixed: CLI_DESIGN gives 0, 1 and clap's 2; 3 to 5 an idea) 2 to 5 in CLI_DESIGN; the binary returns success or failure only. | `design/CLI_DESIGN.md:276-281` | commander |
+| 14 | ~~TESTING~~ (fixed) said pushes touching only root `*.md` or `design/` skip tests; the hook skips any `.md` outside `src/` and `tests/`. | `TESTING.md:69`; `.githooks/pre-push:24-25` | commander |
+| 15 | ~~DECISIONS~~ (fixed: both say another compiled language, such as Go) gave the rejected alternative as "e.g. Go"; REQUIREMENTS calls it a compiled-to-native scripting language. | `design/DECISIONS.md:13`; `REQUIREMENTS.md:77` | commander |
 
 ### Retired things still described as live
 
-- Response markers (retired by REQ-CF-17): REQ-CF-23 at `design/CONTENT_REQUIREMENTS.md:57`, the CF-17 note at `:9`, chapter overlay markers at `design/STATES.md:414` (commander); REQ-CLI-13 at `design/CLI_REQUIREMENTS.md:35` (coder); REQ-CON-16 at `design/CONSOLE_REQUIREMENTS.md:121` (console).
-- `dialogue_tree`: `design/CONTENT_FORMAT.md:68`, `:542`; `README.md:19`; the fixtures `tests/worlds/sample/npcs/king.md:12` and `guard-captain.md:12` (commander for docs, coder for fixtures with REQ-EI-12).
-- CI: `PLAN.md:84` counts it as done; it was removed on 2026-11-25 (commander).
-- REQ-CON-19 to 21: superseded by REQ-LLM-1, 4 and 32 and still cited by REQ-CFG-4 (`REQUIREMENTS.md:70`) and `PLAN.md:68` (commander); the console's own text and its OQ4 (console).
+- Response markers (retired by REQ-CF-17): ~~REQ-CF-23, the CF-17 note, STATES' overlay markers~~ (fixed) and ~~REQ-CON-16~~ (101206f); still live: REQ-CLI-13 at `design/CLI_REQUIREMENTS.md:35` (coder).
+- `dialogue_tree`: ~~docs~~ fixed; the fixtures remain for the coder (REQ-EI-12). Was: `design/CONTENT_FORMAT.md:68`, `:542`; `README.md:19`; the fixtures `tests/worlds/sample/npcs/king.md:12` and `guard-captain.md:12` (commander for docs, coder for fixtures with REQ-EI-12).
+- ~~CI~~ (fixed: PLAN says it was turned off): `PLAN.md:84` counted it as done; it was removed on 2026-11-25 (commander).
+- ~~REQ-CON-19 to 21~~ (fixed: REQ-CFG-4 and PLAN cite REQ-LLM; the console retired them in 101206f): superseded by REQ-LLM-1, 4 and 32 and still cited by REQ-CFG-4 (`REQUIREMENTS.md:70`) and `PLAN.md:68` (commander); the console's own text and its OQ4 (console).
 
 ### Stale status, all commander's unless marked
 
-- `REQUIREMENTS.md`: §8's "As of 2026-08-23" status (`:99`, `:101`); P0 "the only phase specified" (`:19`); REQ-CFG-7 still *proposed* (`:73`); "no size or depth limit" four lines above REQ-CFG-10 (`:89`); "`../` loads without complaint" (`:88`); "nothing checks for `id` collisions" (`:108`, and CONTENT_REQUIREMENTS OQ2 at `:72`).
-- `CLAUDE.md:89-91`: "Current state (0.89)" against 0.102.1; "Next" names finished work.
-- `design/STATES.md`: "Nothing here is built yet" (`:3`); clocks "don't exist yet" and "not yet reviewed" (`:331`, `:424`) against `:580`; chapters "defined at the world root" (`:24`) against `:169`; a secret-chapters open question that doesn't exist (`:155`); proposed `/state` and `/chapter` commands that are built (`:413`, `:420`); "moves to `[engine]` in Phase 8" (`:302`, `:310`, `:353`); scope commands "still to be designed" (`:319`); `validate` "will check" (`:603-617`); OQ2 answered by the sidebar (`:622`); `player.name` against `player.title` (`:365`, `:371`).
-- `design/SECTIONS.md:3`: "Not built" for `@thing:state`, blocks and default replies, all built. `BUGS.md:9` points to the old wording.
-- `design/ARCHITECTURE.md` outside the table: Phase 4 future tense (`:54`, `:74`); `PlayAction` variants (`:85`); the loader and engine prose (`:44`, `:50`); `actions` as a list (`:119`); a module tree missing half the modules (`:16-40`).
-- `design/CONTENT_FORMAT.md`: `validate` "should warn" for built warnings (`:41`, `:50`); "What the loader does today" (`:529-537`); three types only (`:7`, `:37`).
-- `design/CONTENT_REQUIREMENTS.md`: REQ-CF-24 and REQ-CF-32 still *proposed* though built (`:58`, `:51`); reserved names missing `questions/`, `styles/`, `world/commands/` and a bundle's folders (`:37`); REQ-CF-20 says `author` for `authors:` (`:48`).
-- `design/PLAYER_COMMANDS.md`: "as of 0.62.1" (`:7`); "queued behind his playtest" though built (`:78`).
-- `design/CLI_DESIGN.md`: "As of 0.62", no `thwart new` (`:9`); `show` as player state (`:32`); `go` not marked *not planned* (`:49`).
-- `TESTING.md`: "over 250 tests" (`:14`); `--regex` listed as missing (`:65`).
-- `design/DESIGN.md:5-14`: the index leaves out MODEL_REQUIREMENTS, ENGINE_IMPROVEMENTS and this file. `PLAN.md:123`'s list of where open questions live is short four docs.
-- `README.md:3`: "YAML/JSON metadata". The test world in `README.md:72-86`, `CLAUDE.md` › Project Structure and `TESTING.md:50` goes stale when Bruce commits his rewrite of it.
-- `design/DECISIONS.md:3`: "Newest first", but it isn't.
+- ~~`REQUIREMENTS.md`~~ (fixed, except reading `../`, unverified): §8's "As of 2026-08-23" status (`:99`, `:101`); P0 "the only phase specified" (`:19`); REQ-CFG-7 still *proposed* (`:73`); "no size or depth limit" four lines above REQ-CFG-10 (`:89`); "`../` loads without complaint" (`:88`); "nothing checks for `id` collisions" (`:108`, and CONTENT_REQUIREMENTS OQ2 at `:72`).
+- ~~`CLAUDE.md:89-91`~~ (fixed): "Current state (0.89)" against 0.102.1; "Next" names finished work.
+- ~~`design/STATES.md`~~ (fixed; the Engine changes section is gone): "Nothing here is built yet" (`:3`); clocks "don't exist yet" and "not yet reviewed" (`:331`, `:424`) against `:580`; chapters "defined at the world root" (`:24`) against `:169`; a secret-chapters open question that doesn't exist (`:155`); proposed `/state` and `/chapter` commands that are built (`:413`, `:420`); "moves to `[engine]` in Phase 8" (`:302`, `:310`, `:353`); scope commands "still to be designed" (`:319`); `validate` "will check" (`:603-617`); OQ2 answered by the sidebar (`:622`); `player.name` against `player.title` (`:365`, `:371`).
+- ~~`design/SECTIONS.md:3`~~ (fixed), and BUGS.md:9's pointer: "Not built" for `@thing:state`, blocks and default replies, all built. `BUGS.md:9` points to the old wording.
+- ~~`design/ARCHITECTURE.md` outside the table~~ (fixed: module tree, engine prose, play sketch, save version, writer shapes): Phase 4 future tense (`:54`, `:74`); `PlayAction` variants (`:85`); the loader and engine prose (`:44`, `:50`); `actions` as a list (`:119`); a module tree missing half the modules (`:16-40`).
+- ~~`design/CONTENT_FORMAT.md`~~ (fixed): `validate` "should warn" for built warnings (`:41`, `:50`); "What the loader does today" (`:529-537`); three types only (`:7`, `:37`).
+- `design/CONTENT_REQUIREMENTS.md`: ~~reserved names and REQ-CF-20~~ fixed; REQ-CF-24 and 32 stay *proposed* until Bruce confirms them. Was: REQ-CF-24 and REQ-CF-32 still *proposed* though built (`:58`, `:51`); reserved names missing `questions/`, `styles/`, `world/commands/` and a bundle's folders (`:37`); REQ-CF-20 says `author` for `authors:` (`:48`).
+- ~~`design/PLAYER_COMMANDS.md`~~ (fixed): "as of 0.62.1" (`:7`); "queued behind his playtest" though built (`:78`).
+- ~~`design/CLI_DESIGN.md`~~ (fixed): "As of 0.62", no `thwart new` (`:9`); `show` as player state (`:32`); `go` not marked *not planned* (`:49`).
+- ~~`TESTING.md`~~ (fixed, with the test world's expected output): "over 250 tests" (`:14`); `--regex` listed as missing (`:65`).
+- ~~`design/DESIGN.md:5-14`~~ and `PLAN.md:123` (fixed): the index leaves out MODEL_REQUIREMENTS, ENGINE_IMPROVEMENTS and this file. `PLAN.md:123`'s list of where open questions live is short four docs.
+- ~~`README.md:3`~~ and the test world in README and CLAUDE.md (fixed, to fed7921): "YAML/JSON metadata". The test world in `README.md:72-86`, `CLAUDE.md` › Project Structure and `TESTING.md:50` goes stale when Bruce commits his rewrite of it.
+- ~~`design/DECISIONS.md:3`~~ (fixed: "Oldest first").
 - Coder: REQ-ENG-7 refuses renames "until renaming is specified" (`design/ENGINE_REQUIREMENTS.md:15`); REQ-ENG-24 "until reply sections are built" (`:48`); REQ-ENG-36 "not built" for `@thing:state` (`:81`); a pointer to DECISIONS that has nothing there (`:121`); CLI_REQUIREMENTS' scope line (`design/CLI_REQUIREMENTS.md:3`).
 - Console: REQ-CON-5, 7, 10, 18, 28 and the narrow-terminal fold wait on built things (`design/CONSOLE_REQUIREMENTS.md:77`, `:107`, `:110`, `:123`, `:204`, `:157`); its intro cites `REQUIREMENTS.md` › 4.6, gone (`:3`, `:5`); OQ5 and OQ6 answered (`:406`, `:407`); the quick menu's `c` "not built" (`:344`).
 
@@ -155,12 +155,12 @@ What collides: a state, a chapter, a reason and a topic share one namespace with
 
 ## Open questions already answered elsewhere
 
-Close these in their docs:
-- CONTENT_FORMAT's dialogue question (`:542`), multi-word verbs (`:296`, `:428`) and `refuse:` (`:429`): settled in PLAYER_COMMANDS Q3 and Q5.
-- STATES: template chain limit (`:203`, REQ-ENG-19), ambiguity overrides (`:308`), clocks (`:331`), the chapter overlay heading (`:414`, SECTIONS Q2), `/state` and `/chapter` (`:420`), OQ2 (`:622`).
-- SECTIONS: links to any kind (`:138`, REQ-CF-29); default-reply lists (`:3`, `:191`).
-- CONSOLE: OQ4 (REQ-LLM-1, 2, 18), OQ5, OQ6; OQ2 partly, by principle 6 and REQ-LLM-27, 32.
-- REQUIREMENTS §9: `id` checks exist; only the MUST question is open.
+All closed in their docs on 2026-12-03, except CONSOLE OQ2, which is the console coder's:
+- ~~CONTENT_FORMAT's dialogue question, `refuse:`~~ (fixed; multi-word verbs stay "waits on", since they're settled but not built).
+- ~~STATES: template chain limit, ambiguity overrides, clocks, the chapter overlay heading, `/state` and `/chapter`, OQ2~~ (fixed).
+- ~~SECTIONS: links to any kind; default-reply lists~~ (fixed).
+- ~~CONSOLE: OQ4, OQ5, OQ6~~ (101206f); OQ2 partly answered, by principle 6 and REQ-LLM-27, 32.
+- ~~REQUIREMENTS §9 and CONTENT_REQUIREMENTS OQ2: `id` checks exist~~ (fixed; the MUST question stays open).
 
 The questions still open, by doc, are in each doc's own Open questions section; the ones blocking the next phases are the Holes above.
 

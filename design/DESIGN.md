@@ -11,6 +11,7 @@ This document used to hold the full P0 design: language rationale, module archit
 - **`design/PLAYER_COMMANDS.md`**: the command language every player client shares (REQ-PC)
 - **`design/ENGINE_TEXT.md`**: every sentence as data in text tables (Phase 8)
 - **`design/UNIT_TESTS.md`**: the testing approach
+- **`design/TEST_WORLDS.md`**: three test worlds, built in order, to prove the engine and syntax
 - **`design/GAPS.md`**: holes, inconsistencies and principle strain across the docs, as of 2026-12-03, struck through as they're fixed
 - **`design/CLI_DESIGN.md`**: the command-line interface, as built and as ideas
 

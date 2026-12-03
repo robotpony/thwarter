@@ -16,7 +16,7 @@ That premise implies three requirements that shape everything else in this docum
 
 Build Thwarter in phases:
 
-**P0: Command Line Document Processor + Shared Models.** A CLI that loads a world directory, validates it, and displays world state, backed by data models and engines (World, Character, Narrative, Game) shared with everything built later. This is the only phase specified in detail below, since it's the only phase with enough design consensus to be implementable as written.
+**P0: Command Line Document Processor + Shared Models.** A CLI that loads a world directory, validates it, and displays world state, backed by data models and engines (World, Character, Narrative, Game) shared with everything built later. It's built; its requirements are in the component documents (§5).
 
 **P1: Console, authoring first.** One interactive terminal client, the console, for both writing and playing a world, with an edit mode and a play mode (`design/CONSOLE_REQUIREMENTS.md`). Authoring comes first and play second; engine work is done only as authoring, then play, needs it (Bruce, 2026-11-23). This replaces the earlier split into a P1 play REPL and a P2 editing REPL. Build order is in `PLAN.md`.
 
@@ -59,8 +59,8 @@ Each component's requirements live in their own document, with one owner. A chan
 
 ### 5.1 Configuration
 
-- REQ-CFG-1: A global `thwart.toml` MAY set the default world path, default output format/style, validation strictness, and debug trace level; command-line flags MUST take precedence over it when both are given.
-- REQ-CFG-2: A per-world `world.toml` MAY set world metadata (title, author, version) and world-specific settings (starting location, default map style); it is not required for a world to load or validate.
+- REQ-CFG-1: A `thwart.toml` in the folder `thwart` runs from, or one above it (REQ-CLI-21), MAY set the default world path, default output format/style, validation strictness, and debug trace level; command-line flags MUST take precedence over it when both are given.
+- REQ-CFG-2: A per-world `world.toml` MAY hold tool and play settings (map style, `[play]`, `[verbs]`, `[models]`); it is not required for a world to load or validate. The world's title, authors and starting room are in `world/index.md` (REQ-CF-20).
 - REQ-CFG-3: Configuration parsing MUST NOT fail on unrecognized fields in either file; an author adding a custom `world.toml` section for their own tooling MUST NOT break `thwart`.
 
 ### 5.2 Authors, installed worlds and play data
@@ -69,14 +69,14 @@ Decided with Bruce, 2026-11-23. The person at the keyboard is the local user, an
 
 Paths follow the XDG base directories on every platform, falling back to `~/.config`, `~/.local/share` and `~/.local/state`.
 
-- REQ-CFG-4: A person's own settings MUST live in `$XDG_CONFIG_HOME/thwarter/config.toml`, never in a world or a repository: the persona they write as by default, and the writing helpers' service settings and keys (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-19).
+- REQ-CFG-4: A person's own settings MUST live in `$XDG_CONFIG_HOME/thwarter/config.toml`, never in a world or a repository: the persona they write as by default, and the model services' settings and keys (`design/MODEL_REQUIREMENTS.md` › REQ-LLM-1).
 - REQ-CFG-5: A world installed to be played (someone else's, or a published one) MUST go in `$XDG_DATA_HOME/thwarter/worlds/<persona>/<world>/`. An author's own worlds stay where they write them, under `authors/<persona>/`.
 - REQ-CFG-6: Play data MUST go in `$XDG_STATE_HOME/thwarter/`: saves as REQ-CON-11 already says, and any other per-player state, so neither an author's worlds nor installed ones ever change by being played (principle 6).
-- REQ-CFG-7: A world MUST be shareable as one archive holding the world and its persona's file, so the author's details travel with the game. Packaging leaves out what the world's ignore list names. Installing an archive puts it under REQ-CFG-5's folder. The archive format and the commands are the coder's to specify in `design/CLI_REQUIREMENTS.md`. *Proposed*: `thwart package` and `thwart install`.
+- REQ-CFG-7: A world MUST be shareable as one archive holding the world and its persona's file, so the author's details travel with the game. Packaging leaves out what the world's ignore list names. Installing an archive puts it under REQ-CFG-5's folder. The commands are `thwart package` and `thwart install`, specified by the coder in `design/CLI_REQUIREMENTS.md` (REQ-CLI-12 to 16).
 
 ## 6. Alternatives considered
 
-**Implementation language.** Rust was chosen for startup time (target: under 1 second, achieved: single-digit milliseconds) and single-binary distribution to content authors who shouldn't need a language runtime installed. No alternative was formally evaluated and recorded at the time; the most likely alternative given the same constraints would have been a compiled-to-native scripting language. See `design/DECISIONS.md` for the full record, including the acknowledgment that this gap in the original rationale exists.
+**Implementation language.** Rust was chosen for startup time (target: under 1 second, achieved: single-digit milliseconds) and single-binary distribution to content authors who shouldn't need a language runtime installed. No alternative was formally evaluated and recorded at the time; the most likely alternative given the same constraints would have been another compiled language with single-binary builds, such as Go. See `design/DECISIONS.md` for the full record, including the acknowledgment that this gap in the original rationale exists.
 
 **Frontmatter position.** Two positions were live options: frontmatter at the end of the file (what the original sample content and design spec used) versus the beginning (what most static-site tooling, and the original README's own example, used). Frontmatter-first was chosen to match the convention a new contributor is most likely to already know; see `design/DECISIONS.md` for the full trade-off record, including the migration cost this imposed on already-written sample content.
 
@@ -88,8 +88,8 @@ Not previously assessed anywhere in this repo; recorded here as a starting point
 
 - **Trust boundary**: content files are currently assumed to come from a trusted author (yourself, or someone you've given write access to the world directory). Nothing in this specification requires sandboxing frontmatter parsing or body content against a malicious author. This assumption breaks the moment the RESTful API allows remote or multi-tenant content submission; that phase MUST revisit this section before shipping, not inherit it silently.
 - **Path handling**: once the console writes files, an `id` is also a path to write to. REQ-ENG-7 requires the writer to refuse any path outside the world directory. Reading is not yet guarded the same way (an `id` or `connections` target containing `../` loads without complaint), which matters if content is ever fetched from an untrusted source or served over the API.
-- **YAML parsing**: frontmatter is parsed with `serde_yaml` against locally-authored files. YAML deserialization libraries have a history of resource-exhaustion issues (deeply nested or self-referential structures); this specification does not currently require any size or depth limit on frontmatter. Worth revisiting if content is ever accepted from outside the local filesystem.
-- **Installed worlds are untrusted** (added 2026-11-23, with packaging). `thwart install` (REQ-CFG-7) is the first time Thwarter reads content from someone the player doesn't know, so the trusted-author assumption above no longer holds for those worlds. Thwarter never runs code from a world, so the risks are what reading and showing it can do:
+- **YAML parsing**: frontmatter is parsed with `serde_yaml` against locally-authored files. YAML deserialization libraries have a history of resource-exhaustion issues (deeply nested or self-referential structures), so REQ-CFG-10 limits each file's size and its frontmatter's depth.
+- **Installed worlds are untrusted** (added 2026-11-23, with packaging). `thwart install` (REQ-CFG-7) is the first time Thwarter reads content from someone the player doesn't know, so the trusted-author assumption above no longer holds for those worlds. Thwarter runs a world's code only inside the Rhai sandbox (REQ-ENG-38: no files, network, modules or `eval`, and capped operations, depth and sizes), and a world command can only run console commands its author could type (REQ-CON-54). The sandbox is the boundary, so the risks are what that code can return and what reading and showing the world can do:
   - REQ-CFG-8: Installing MUST check the whole archive before writing anything: no absolute paths, no `..`, no links, nothing outside the expected layout, and limits on total size and file count.
   - REQ-CFG-9: Prose and titles MUST be stripped of terminal control characters and escape sequences before they're shown, for every world, so text can't move the cursor, change colours, rewrite the screen or set the terminal's title.
   - REQ-CFG-10: Loading SHOULD limit each file's size and its frontmatter's nesting depth, so a hostile file can't exhaust memory.
@@ -98,14 +98,12 @@ Not previously assessed anywhere in this repo; recorded here as a starting point
 
 ## 8. Implementation notes
 
-This specification describes required behavior, not current status. Current status, command by command and engine by engine, is tracked in `design/ARCHITECTURE.md`'s implementation status table and MUST be kept there rather than duplicated here. As of 2026-08-23 (REQ-CF-8, REQ-ENG-7 to 9 and REQ-CON-* added 2026-11-23, none met yet): REQ-CF-1 to 7, REQ-WS-*, REQ-ENG-1, REQ-ENG-2, REQ-CLI-1 through REQ-CLI-7 are met. REQ-ENG-3 through REQ-ENG-6 are met at the model/engine level but not yet exercised from any CLI command. REQ-CLI-8 (`map`, `search`) and REQ-CFG-1 through REQ-CFG-3 (`ConfigManager` exists but `thwart.toml` isn't read by `main.rs` yet) are not yet met.
-
-Build order is in `PLAN.md`: the console shell, then authoring (the file writer, REQ-ENG-7, is its largest engine task), then play. `map`, `search` and the remaining `validate` checks wait until authoring or play needs them.
+This specification describes required behavior, not current status. Current status, command by command and engine by engine, is tracked in `design/ARCHITECTURE.md`'s implementation status table and MUST be kept there rather than duplicated here. Build order is in `PLAN.md`.
 
 ## 9. Open questions
 
 - **The RESTful API has no specification.** The console is specified in `design/CONSOLE_REQUIREMENTS.md`; the API is not, and needs its own RFC before implementation, given the security considerations in §7 it introduces.
 - **Console open questions** are in `design/CONSOLE_REQUIREMENTS.md` › Open questions.
 - ~~**Dialogue tree format is unspecified.**~~ Settled 2026-12-03 by Bruce: `dialogue_tree` is retired. Conversations are talk topics in Markdown sections, split across files by principle 10 (`design/ENGINE_IMPROVEMENTS.md` › Conversations).
-- **`id` uniqueness and path-matching are unenforced.** REQ-WS-2 says a location `id` SHOULD read as a place name, and by convention matches the file's path, but nothing requires it to, and nothing currently checks for `id` collisions across files. Should `thwart validate` add this check, and should it be a MUST rather than a SHOULD once added?
+- **Should a room's `id` matching its path be a MUST?** `validate` already reports an `id` defined twice within a kind, and warns when a room's `id` doesn't match its path. REQ-WS-2 keeps the match a SHOULD. What characters an `id` may hold is open too (`design/GAPS.md` › Holes, 9).
 - **Multiplayer, web, and always-online play are not addressed anywhere in this document**, and the README explicitly places a web frontend out of scope. If broader ambitions beyond a local single-player CLI/REPL are real (this surfaced in an author project note, not in any document this specification was built from), they belong in a separate P2-or-later RFC, since they'd change the security model (§7), the persistence model (currently file-based, in-memory per session), and likely the language/architecture trade-offs in `design/DECISIONS.md`. Flagging rather than resolving, since it wasn't part of the source material this document was built from.

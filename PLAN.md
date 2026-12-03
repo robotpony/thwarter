@@ -77,7 +77,7 @@ AI tools for prose in edit mode, through a local Ollama first. Done when an auth
 - [ ] Draw, with inline images and the viewer fallback [console, coder] (REQ-LLM-20, 28, 29)
 - [ ] Review, rewrite, flesh out and apply a style [console] (REQ-CON-13 to 17)
 - [ ] Styles as files in `world/styles/` [console, coder] (REQ-CON-18)
-- [ ] Turning helpers on per world, with the service and model shown [console] (REQ-CON-19, REQ-LLM-1, 4)
+- [ ] Turning helpers on per world, with the service and model shown [console] (REQ-LLM-1, 4)
 
 ## Phase 10 · Authors and sharing
 
@@ -93,7 +93,7 @@ Done when a persona can package a world, and someone else can install it and pla
 
 Built when authoring or play asks for them, most likely as console commands. Until then they stay as they are.
 
-- [x] Done (squashed): 4 items: the map, search, the location id check and CI; the full list is `git show a33296b:PLAN.md`.
+- [x] Done (squashed): 4 items: the map, search, the location id check and CI, which Bruce turned off on 2026-11-25 in favour of the pre-push hook (`TESTING.md` › Before pushing); the full list is `git show a33296b:PLAN.md`.
 - [ ] `CharacterEngine` wired into `show` and `validate --strict` [coder] (`design/ARCHITECTURE.md` › Character Engine)
 - [ ] Read `thwart.toml` through `ConfigManager` [coder] (REQ-CFG-1)
 - [ ] Validation warnings, author notes and `thwart` command-line output move to text tables (Bruce, 2026-11-24) [coder] (`design/ENGINE_TEXT.md` › Settled questions)
@@ -133,6 +133,14 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 - [ ] Specify scenes, storylines and character arcs with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
 - [ ] Behaviour between turns, once those are agreed [coder] (`design/ENGINE_IMPROVEMENTS.md` › Behaviour between turns)
 
+## Phase 14 · Test worlds
+
+Three small worlds that test the engine, the format and the tooling on real content, built in order, each tuning the tooling it needs (Bruce, 2026-12-03). Done when all three play through in transcripts.
+
+- [ ] `escape-room`: outline, write, file the friction, record a transcript [commander, Bruce] (`design/TEST_WORLDS.md`)
+- [ ] `terminal`, the same way [commander, Bruce] (`design/TEST_WORLDS.md`)
+- [ ] `castle`, an original quest, the same way [commander, Bruce] (`design/TEST_WORLDS.md`)
+
 ## Open questions
 
-Open questions live with their component: `design/STATES.md` (the world model), `design/CONTENT_REQUIREMENTS.md` (the format) and `design/CONSOLE_REQUIREMENTS.md` (the console).
+Open questions live with their component: `REQUIREMENTS.md` › 9, `design/STATES.md` (the world model), `design/CONTENT_REQUIREMENTS.md` (the format), `design/SECTIONS.md` (sections), `design/PLAYER_COMMANDS.md` (player commands), `design/CONSOLE_REQUIREMENTS.md` (the console), `design/MODEL_REQUIREMENTS.md` (models) and `design/ENGINE_IMPROVEMENTS.md` (engine work under review). `design/GAPS.md` gathers the holes across them.

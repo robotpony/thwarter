@@ -1,6 +1,6 @@
 # States, bundles and chapters
 
-Status: Agreed, with open questions (below). Reviewed decision by decision with Bruce on 2026-11-23. Nothing here is built yet. Items marked *proposed* are the commander's suggestions that Bruce hasn't confirmed yet; everything else Bruce has agreed to.
+Status: Agreed, with open questions (below). Reviewed decision by decision with Bruce on 2026-11-23. Most of it is built; `design/ARCHITECTURE.md`'s status table says what. Items marked *proposed* are the commander's suggestions that Bruce hasn't confirmed yet; everything else Bruce has agreed to.
 
 `design/SECTIONS.md`, agreed in outline by Bruce and under trial, shows content by matching `## When:` headings against the game state, replaces actions and responses with reply sections, and retires the `<!-- thwarter:... -->` markers. This document now uses sections throughout; where the two disagree, `design/SECTIONS.md` wins.
 
@@ -21,7 +21,7 @@ Review status: reviewed with Bruce group by group, all six groups done. Files an
 - **Thing**: a room, object or character.
 - **Bundle**: a thing stored as a folder with an `index.md`, rather than as one file.
 - **State**: a named version of a thing, stored as a file in its bundle (`stale.md`). The file name is the state's name.
-- **Chapter**: a named stage of the story arc. Chapters are defined at the world root.
+- **Chapter**: a named stage of the story arc. Chapters are defined at the world root or in any narrower scope (› Chapters).
 - **Overlay**: a file that changes a thing for a chapter. It overrides only what it states.
 - **Template**: any file another file inherits from, named by `inherits:`.
 
@@ -46,7 +46,7 @@ castle/
     open.md
 ```
 
-As in Hugo, a folder containing `index.md` is one thing (a "leaf bundle"). A folder without one, or with `_index.md`, is an area. The bundle's `id` comes from the folder (`bread`, `castle/vault`). State files have names, not ids.
+As in Hugo, a folder containing `index.md` is one thing (a "leaf bundle"). A folder without one, or with `_index.md`, is an area. The bundle's `id` is in its `index.md`, and by convention matches the folder (`bread`, `castle/vault`); `validate` warns when it doesn't. State files have names, not ids.
 
 `index.md` holds what every state shares and names the starting state:
 
@@ -152,7 +152,7 @@ npcs/guard/
     after-the-king.md        # the guard in chapter 2
 ```
 
-`chapters` is a reserved folder name everywhere in a world (Bruce, 2026-11-23): at the root it holds the chapters, and anywhere else it holds that folder's or thing's chapter versions. An overlay's file name matches a root chapter's name, without its number, for now; local or "secret" chapters, defined inside an area or around an object rather than at the root, are wanted but not yet designed (open question below). A thing that's one file becomes a bundle when it gets its first state or overlay; the console does that move (see Console).
+`chapters` is a reserved folder name everywhere in a world (Bruce, 2026-11-23): at the root it holds the chapters, and anywhere else it holds that folder's or thing's chapter versions. An overlay's file name matches a root chapter's name, without its number, for now; local or "secret" chapters, defined inside an area or around a thing, are chapters with a narrow scope (below). What entering one does to the root chapter is still open (`design/GAPS.md` › Holes, 12). A thing that's one file becomes a bundle when it gets its first state or overlay; the console does that move (see Console).
 
 Chapters are siblings: one chapter's changes never carry into the next (Bruce, 2026-11-23). A chapter applies to another only when it is its parent. A root chapter with sub-chapters is a folder, and its sub-chapters inherit from it:
 
@@ -200,7 +200,7 @@ Inheritance is never implicit (Bruce, 2026-11-23). A file inherits only if its f
 
 - Inside a bundle, a state file says `inherits: index`. The console writes this when it creates a state.
 - Across things, `inherits: objects/box` makes a thing start from another thing, as a template. A bare name (`index`) means a file in the same bundle; anything else is a path from the world root without `.md`. A template passes down its attributes and its prose, never its `id`; a bundle used as a template also passes down its states (see Templates and copies).
-- A file has one parent. Cycles are an error. Template chains are at most 4 levels deep (*proposed*); a bundle's own index, state and overlay layers don't count toward that.
+- A file has one parent. Cycles are an error. Template chains are at most 4 levels deep (REQ-ENG-19); a bundle's own index, state and overlay layers don't count toward that.
 - A scalar or a list in the child replaces the parent's, so a state that lists `objects:` replaces the whole list; `validate` warns (never errors) each time a layer replaces an inherited list (Bruce, 2026-11-23). Maps (`connections`, `vars`) merge key by key, all the way down. `null` removes an inherited key; `validate` warns about each removal, since a bare `north:` with no value also means `null`.
 - Overlays inherit from whatever version is current, by definition, and don't need `inherits:`. Because that bends principle 2, `validate` warns about each area overlay, which applies to everything in its folder by placement (Bruce, 2026-11-23). A thing's own chapter file can only mean that thing, so it doesn't warn (Bruce, 2026-11-25).
 - The console always shows the result and where each part came from (`north: castle/hall (from index)`). Nothing inherited is hidden.
@@ -276,7 +276,7 @@ sides:
 Decided by Bruce, 2026-11-23. An author never writes a door file by hand; the console's `/add` makes it.
 - `/add door west hallway`, or `/add door --(west)--> hallway`, adds a door on the room edit mode is in, leading west to the hallway. `/add door bedroom` adds it to one room only, and `/add hallway door` links a second room to it later, so a door can be built in two steps (a one-sided door is a warning meanwhile, REQ-CF-19).
 - The other side is the opposite direction (west to east, up to down). A special case overrides it with a command or by hand.
-- The id is predictable: `door-<from>-<to>-<direction>`, such as `door-bedroom-hallway-west`. The engine names it (`door_id`), so every client names doors the same way.
+- The id is predictable: `door-<room>-<room>`, the two rooms sorted, with no direction, such as `door-bedroom-hallway` (REQ-ENG-47). The engine names it (`engines::door_id_between`), so every client names doors the same way.
 - A room that doesn't exist yet is created, as a new room.
 - A new door is a plain `door`. A state hint in brackets picks another template: `/add door(locked) west hallway` makes a `locked-door`.
 - The exact command forms are the console's (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-42), including `/add <room> <door>` to give a one-sided door its other side and a bare `/add door` that asks for the direction.
@@ -299,15 +299,15 @@ Built in 0.23.0 (a2e45a9), and confirmed by the commander:
 - An absent thing can't be named by anything.
 - Visibility covers objects, characters and exits (an exit by the visibility of the room it leads to). Things the player carries are always shown. Doors join in Phase 6.
 - A hidden thing is never listed or found by search. An action that names it exactly still works (a secret lever, a magic word) if that action has no prerequisite (`requires:`) and the thing is of a type that can be found; otherwise it behaves as absent until something reveals it (Bruce, 2026-11-23). Which types can be found is to settle with the built-ins: *proposed*, objects, doors and exits can, characters can't unless they say so.
-- Search replies are built in ("You search carefully and find the brass key and a way north."), and a room's `## When: #searched` section leads them. The built-in wording moves to `[engine]` in Phase 8 (`design/ENGINE_TEXT.md`).
+- Search replies are built in ("You search carefully and find the brass key and a way north."), and a room's `## When: #searched` section leads them. The built-in wording is `[engine]` text (`design/ENGINE_TEXT.md`).
 
 Revealing is ordinary state switching: an action `becomes:` a state with a different `visibility:`. Special activation, such as magic, is a `requires:` on that action (`requires: { has: wand }`).
 
 ## Ambiguity
 
-When a command could mean more than one thing ("open door" with two doors), the reply is part of the story, not a fixed system message (Bruce, 2026-11-23): "Which door do you want to open?", "You stare at both doors, not sure which to open." The engine has a set of such replies and varies them. *Proposed*: an author can override them per world, and per thing for a thing with something to say.
+When a command could mean more than one thing ("open door" with two doors), the reply is part of the story, not a fixed system message (Bruce, 2026-11-23): "Which door do you want to open?", "You stare at both doors, not sure which to open." The engine has a set of such replies and varies them, and an author can override them per world and per thing (below).
 
-Built in 0.24.0 (79af69c): the reply is the `## When: #ambiguous` section of the nearest template every candidate shares, with its variables filled in, as Bruce decided. Otherwise one of the built-in replies, which always name the candidates in one question so the player can still choose ("Which key do you want to take, the brass key or the iron key?"; for people, "Who do you want to examine, King Aldric or Queen Aldric?"). A world-wide override comes with Phase 8's `[engine]` table (`design/ENGINE_TEXT.md`).
+Built in 0.24.0 (79af69c): the reply is the `## When: #ambiguous` section of the nearest template every candidate shares, with its variables filled in, as Bruce decided. Otherwise one of the built-in replies, which always name the candidates in one question so the player can still choose ("Which key do you want to take, the brass key or the iron key?"; for people, "Who do you want to examine, King Aldric or Queen Aldric?"). A world-wide override is the `[engine]` table (`design/ENGINE_TEXT.md`).
 
 ## Scope
 
@@ -316,7 +316,7 @@ Where a thing's file lives is its scope (Bruce, 2026-11-23):
 - **Area**: inside an area folder, for things that belong to one part of the world.
 - **Local**: inside a thing's bundle, in the same kind folders an area uses one level down: a local torch in the room `castle/hall` is `castle/hall/objects/torch.md`, apart from the bundle's own `index.md` and states. A room that isn't a bundle becomes one first, as `/state` does (Bruce, 2026-11-25). The engine loads a bundle's `objects/`, `npcs/` and `doors/` as things in their own right since e8377fd (REQ-ENG-65).
 
-The console MUST make scope easy. While writing a room, an author can add several things and choose their scope as they go (for example, add three objects, all global), and can later change a thing's scope. Changing scope moves the file; because object, character and door ids don't include their folder, references to them stay valid. The commands are console work, still to be designed (`design/CONSOLE_REQUIREMENTS.md`).
+The console MUST make scope easy. While writing a room, an author can add several things and choose their scope as they go (for example, add three objects, all global), and can later change a thing's scope. Changing scope moves the file; because object, character and door ids don't include their folder, references to them stay valid. The commands are `/scope` and `/move` (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-26 to 29).
 
 ## Changing state
 
@@ -328,7 +328,7 @@ How states switch is mostly invisible to the author, who works in the console (B
 - An action changes a value: `sets: { knife.sharp: no }`. Values hold once set (Bruce, 2026-11-23).
 - The game itself updates some values on its own: time, weather, randomness and similar, under `game.`.
 - Doors are their own type (see Doors). A door's state switches like any other thing's, so a room never needs versions for its doors.
-- Time-based change (bread going stale after 20 turns) needs a clock, which doesn't exist yet. *Proposed* for later: `after: { turns: 20, becomes: stale }` on a state.
+- Time-based change (bread going stale after 20 turns) is a clock: `after:` on a state (› Keys and clocks › Clocks).
 
 ```yaml
 ---
@@ -350,7 +350,7 @@ What a player reads when they act is prose in the body, never frontmatter (princ
 
 - A reply section names the action and, where it matters, the outcome: `## When: #pull`, `## When: #unlock #wrong-key`. Write the reply where the thing ends up, and if nothing changes, name why.
 - A reply section can stand alone, with no mechanics in frontmatter: `## When: #kick` holding "Ow." is a whole action.
-- An action with no reply that matches gets "Nothing happens." (REQ-PC-14). A failed `requires:` gets a built-in refusal. Both become `[engine]` text in Phase 8 (`design/ENGINE_TEXT.md`).
+- An action with no reply that matches gets "Nothing happens." (REQ-PC-14). A failed `requires:` gets a built-in refusal. Both are `[engine]` text (`design/ENGINE_TEXT.md`).
 - Ambiguity replies an author overrides are sections too: `## When: #ambiguous`.
 - In the editor, keyword headings are drawn as rules (REQ-CON-39).
 
@@ -362,7 +362,7 @@ Prose can include variables, written `{{ name }}`. Every name starts with the le
 |---|---|---|---|
 | Game | `game.` | `game.turn`, `game.score` | the engine; fixed |
 | Story | `story.` | `story.chapter`, `story.king` | `world/`, with starting values |
-| Player | `player.` | `player.name`, `player.health` | `world/` |
+| Player | `player.` | `player.title`, `player.health` | `world/` |
 | Current room | `location.` | `location.title`, `location.visits` | the engine and the room |
 | A thing | `<id>.` | `box.lid`, `knife.sharp` | the thing's `vars:` |
 | This thing | `this.` | `this.lid` | the thing's `vars:` |
@@ -410,18 +410,18 @@ In files, a bundle is separate files. In the console, it is one document with a 
 - The index is the default section: its frontmatter and prose, with no heading.
 - Each state is a `## When: #name` section. A state that's its own file shows its path beside the heading; its frontmatter, apart from `inherits: index`, is shown as its `thwarter` block. In the editor, the heading is drawn as a rule in the chrome colour (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-39).
 - Where a bundle has to be one piece of plain text (copying it out, or a transcript test), the headings are written as ordinary `## When: #name` headings, so the text is the same document a one-file thing would be.
-- Saving writes each section back where it came from: a section from a state file to that file, and a section written in the index to the index. Typing a new `## When:` heading adds a section to the index, which shows when its tags match and never creates a state (`design/SECTIONS.md` › States); `/state new` makes a state file instead. A file-backed state's heading can't be edited, since renaming or deleting that state moves a file: that's `/state rename` and `/state delete`. (Agreed with the console coder, 2026-11-23.)
-- Sections appear in this order: the default section, the starting state, the other states A to Z, then chapter overlays in chapter order. How a chapter overlay is headed waits on `design/SECTIONS.md` › Open question 2 (chapters as sections or files); until then it keeps its `<!-- thwarter:section chapter <name> -->` line.
+- Saving writes each section back where it came from: a section from a state file to that file, and a section written in the index to the index. Typing a new `## When:` heading adds a section to the index, which shows when its tags match and never creates a state (`design/SECTIONS.md` › States); `/state <name>` makes a state file instead. A file-backed state's heading can't be edited, since renaming or deleting that state moves a file: that's `/state rename` and `/state delete`. (Agreed with the console coder, 2026-11-23.)
+- Sections appear in this order: the default section, the starting state, the other states A to Z, then chapter overlays in chapter order. A chapter overlay is headed `## When: #<chapter>`, the same as a chapter section in the thing's own file (`design/SECTIONS.md` › Open question 2).
 
 Saving splits the document back into its files. Every section must parse before any file is written; if one fails, nothing is saved. A file that doesn't parse still opens, since editing is how an author fixes it. A one-file thing opens as a document with one section.
 
 Full editing is a full-screen editor in the terminal (Bruce, 2026-11-23; `design/CONSOLE_REQUIREMENTS.md` › REQ-CON-6), since a document with sections can't be edited inline.
 
-Commands the console will need, *proposed*: `/state new <name>`, `/state rename <old> <new>`, `/state delete <name>`, `/state set <name>` (the starting state), `/chapter new <number> <name>` at the root, and `/chapter overlay` inside a thing. Turning a one-file thing into a bundle (`lantern.md` → `lantern/index.md`) is a file move, which the writer refuses today; these commands are where it gets built.
+The commands are `/state <name> [start]`, `/state rename <old> <new>` and `/state delete <name>`, and `/chapter new <number> <name>` at the root or `/chapter <name> [file]` for a thing's chapter version (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-44). Turning a one-file thing into a bundle (`lantern.md` → `lantern/index.md`) is a file move the writer makes when a thing gets its first state or chapter file.
 
 ## Keys and clocks (Phase 6)
 
-Keys are agreed with Bruce (2026-11-23) and built in f84f5d5 (0.48.0), worked through as the vault door example below; it uses `design/SECTIONS.md`'s sections, scripts and outcomes. Clocks are still the commander's proposal, not yet reviewed.
+Keys are agreed with Bruce (2026-11-23) and built in f84f5d5 (0.48.0), worked through as the vault door example below; it uses `design/SECTIONS.md`'s sections, scripts and outcomes.
 
 ### Keys
 
@@ -602,22 +602,15 @@ The sky is clear.
 
 ## Validation
 
-`thwart validate` (and `/reload`) will check:
+`thwart validate` (and `/reload`) checks:
 - every `inherits:` names a file that exists; no cycles; chains within the limit
 - every `becomes:` names a state that exists
 - every chapter overlay matches a root chapter, and every `chapter:` action names one
 - every bundle's `state:` names one of its state files
 - every `{{ variable }}` is declared at its level
 
-## Engine changes
-
-- The loader reads bundles and root chapters, and builds each thing's current version from its layers.
-- `PlayState` gains each thing's current state, the current chapter, and variable values; `flags` becomes these. Saves store all of it.
-- The writer gains file moves (one file to a bundle) and multi-file saves for the combined document.
-- The play engine and the edit engine both keep the current game and player state: the location, each thing's state, the chapter and values. Showing that state in the editor is central to authoring (Bruce, 2026-11-23); how it looks is console work, still to be designed.
-
 ## Open questions
 
 1. **Clocks and game values**: settled with Bruce, 2026-11-25 (Keys and clocks › Clocks).
-2. **Showing play state**: it MUST be visible in a sidebar in the console and be queryable (Bruce, 2026-11-23). The layout and the query commands are console work for `design/CONSOLE_REQUIREMENTS.md`. Phase 5.
+2. ~~**Showing play state**~~ Settled and built: the sidebar's GAME panel and `go /game` (`design/CONSOLE_REQUIREMENTS.md` › REQ-CON-23 to 25).
 3. **Keys for built-in locked doors**: settled with Bruce, 2026-11-23 (Keys and clocks › Keys).

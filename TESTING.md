@@ -11,7 +11,7 @@ cargo test parsers::        # one module
 cargo test --release        # release mode
 ```
 
-Over 250 unit and integration tests run with `cargo test`, beside the console transcripts below. `design/UNIT_TESTS.md` says what's worth testing. Tests use their own fixture worlds in `tests/worlds/` (`tiny`, `sample`), never the test world, which Bruce rewrites.
+Over 340 unit and integration tests run with `cargo test`, beside the console transcripts below. `design/UNIT_TESTS.md` says what's worth testing. Tests use their own fixture worlds in `tests/worlds/` (`tiny`, `sample`), never the test world, which Bruce rewrites.
 
 ## Console transcripts
 
@@ -47,7 +47,7 @@ thwart show --world authors/mx/test-world bedroom
 thwart show --world authors/mx/test-world bedroom --format json
 ```
 
-Expected result against the test world as committed: `validate --strict` passes with no problems and no warnings; `show` names the world, "Test world", and its starting room, the bedroom. The world is small on purpose: Bruce is writing it afresh (2026-11-23), and tests that need more use the fixture in `tests/worlds/sample/`.
+Expected result against the test world as committed: `validate --strict` passes with no problems and no warnings. It has no `world/` folder, so `show` names it by its path and says the starting room isn't set. The world is a working example, small on purpose; tests that need more use the fixture in `tests/worlds/sample/`.
 
 ### What a broken world looks like
 
@@ -62,11 +62,11 @@ thwart validate --world /tmp/empty-world
 
 ## Not implemented yet
 
-`debug` exists as a CLI subcommand but reports "not implemented" and exits non-zero rather than producing output; `map` and `search` are built. Running it is a valid way to confirm that behaviour, but there's nothing further to test until it's built. See `design/ARCHITECTURE.md`'s implementation status table for what's planned and in what order, and `design/CLI_DESIGN.md` for the target interface (including flags that don't exist yet, like fog-of-war maps or regex search).
+`debug` exists as a CLI subcommand but reports "not implemented" and exits non-zero rather than producing output; `map` and `search` are built. Running it is a valid way to confirm that behaviour, but there's nothing further to test until it's built. See `design/ARCHITECTURE.md`'s implementation status table for what's planned and in what order, and `design/CLI_DESIGN.md` for the target interface (including flags that don't exist yet, like fog-of-war maps).
 
 ## Before pushing
 
-Tests run on this machine, not on GitHub; Bruce turned CI off on 2026-11-25 to stop paying for it. The pre-push hook (`.githooks/pre-push`) checks out each pushed commit into a throwaway worktree and runs `cargo test --locked` there, so other sessions' uncommitted edits don't affect the result and a `Cargo.lock` left out of a version bump fails. A push that only changes root `*.md` files or `design/` skips it. A failing test refuses the push.
+Tests run on this machine, not on GitHub; Bruce turned CI off on 2026-11-25 to stop paying for it. The pre-push hook (`.githooks/pre-push`) checks out each pushed commit into a throwaway worktree and runs `cargo test --locked` there, so other sessions' uncommitted edits don't affect the result and a `Cargo.lock` left out of a version bump fails. A push that only changes Markdown files outside `src/` and `tests/`, or files in `design/`, skips it. A failing test refuses the push.
 
 The hook is on once per checkout:
 
