@@ -99,7 +99,7 @@ Values now use `@` (`@story.king:dead`), not `#`.
 
 What collides: a state, a chapter, a reason and a topic share one namespace with no prefix, so a state called `flooded` and a chapter called `flooded` match the same heading, and an author's state named like an engine outcome (`locked`, `found`) changes a built-in reply. `validate` catches only the last (REQ-ENG-57). A `#tag` in prose is Obsidian's, while one in a heading is thwarter's, and the same word can be both.
 
-Ways to relieve it, for review: prefixes for the rarer kinds (`#chapter:after-the-king`, `#topic:the-war`); or a `validate` warning whenever one name is used as two kinds; or both.
+~~Ways to relieve it~~ Settled by Bruce, 2026-12-03: a `validate` warning whenever one name is used as two kinds (REQ-CF-35), and no prefixes unless real worlds keep colliding.
 
 ## Inconsistencies
 
