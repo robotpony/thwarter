@@ -46,7 +46,8 @@ Bruce authors it with the console coder, starting now, using what exists and gro
 - [ ] Write the world: a short story that uses states, chapters, templates and a door [Bruce, console]
 - [ ] A transcript that plays it through [console] (REQ-CON-9)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
-- [ ] Decide principles 7, 11 and 12 and holes 1 to 4 with Bruce [commander, Bruce] (`design/GAPS.md`)
+- [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
+- [ ] Decide holes 1 to 4 with Bruce: testing values, which section answers, add or replace, endings [commander, Bruce] (`design/GAPS.md` › Holes)
 - [ ] Clean up the commander's inconsistencies, then message the coders theirs [commander] (`design/GAPS.md` › Inconsistencies)
 
 ## Phase 8 · Text as data
@@ -116,6 +117,9 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 - [ ] Pictures in packages and installs [coder] (REQ-EI-7)
 - [ ] Character cards: the four parts, kept out of descriptions, and `## Card` for players [coder, console] (REQ-EI-8 to 11)
 - [ ] Retire `dialogue_tree` from the character model and parser [coder] (REQ-EI-12)
+- [ ] Text tables as Markdown, with settings left in TOML [coder, console] (`design/ENGINE_TEXT.md` › Moving to Markdown)
+- [ ] Notice renames made outside the console and offer to repair them [coder, console] (REQ-WS-10)
+- [ ] Specify built games with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md` › Built games)
 - [ ] Conversations across files: templates, states, chapters and topic files [coder, console] (REQ-EI-13 to 15)
 - [ ] Specify scenes, storylines and character arcs with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md`)
 - [ ] Behaviour between turns, once those are agreed [coder] (`design/ENGINE_IMPROVEMENTS.md` › Behaviour between turns)

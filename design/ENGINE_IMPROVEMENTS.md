@@ -135,6 +135,16 @@ Questions for review:
 
 Bruce, 2026-12-03: later, built on cards, scenes and storylines. Concept: a character with wants, in a scene, MAY act when a clock moves (REQ-ENG-66), choosing from an author's list the way `choose:` does (REQ-LLM-24), with an authored default when models are off. Specified once the three above are agreed.
 
+## Built games
+
+Bruce, 2026-12-03: games are built and bundled for play, so play's speed rests on the build's output, not on the Markdown an author writes (principle 11). Today `thwart package` archives the world's files as they are (REQ-CFG-7), and play reads Markdown on every load.
+
+Questions for review:
+1. What does a build produce: the same files checked and with every inherited value resolved, or a single compiled file the engine loads directly?
+2. Does an installed game keep its Markdown, so a player can read or mod it, or only the build?
+3. Does the build carry the game's settings (`world.toml`'s `[models]`, REQ-LLM-32; `[images]`, REQ-EI-5) and its format version (`design/GAPS.md` › Holes, 7)?
+4. Do authors play the build or the source while writing? *Proposed*: the source, as today, so edits show at once; the build is for packages.
+
 ## Open questions
 
 1. Once Bruce agrees a section, does it stay here as the engine improvements set, or move into `design/ENGINE_REQUIREMENTS.md` and `design/CONTENT_REQUIREMENTS.md` under their owners, keeping its ids?

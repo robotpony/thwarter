@@ -8,7 +8,7 @@ The docs agree on how play works. Where they drift is status: about forty places
 
 The holes that matter soonest are in the model, not the text. Story values can be set but nothing can test them. At least five rules decide which section answers when several match. No doc says how a game ends. The save format has no schema while Phases 12 and 13 keep adding to it. No single table says what each file and folder in a world is.
 
-Two principles no longer describe the design. Principle 7 lists a condition language the docs have already grown well past, and principle 11, added today, is contradicted by the TOML text tables that hold every built-in sentence. Both need Bruce's decision.
+Two principles no longer described the design: principle 7 listed a condition language the docs had grown past, and principle 11 was contradicted by the TOML text tables. Bruce settled both on 2026-12-03, with principle 12 and a rule for edits outside the console (› Proposed changes).
 
 ## Principles
 
@@ -32,20 +32,20 @@ Principle 6 holds everywhere, though play keeps adding to the game state with no
 
 ### Tensions the docs settle silently
 
-1. **5 against 9:** restructuring outside the console. Which wins when an author renames in Obsidian?
+1. ~~**5 against 9:** restructuring outside the console.~~ Settled: REQ-WS-10.
 2. **4 against 9:** states as files make bundles, and bundles make `index.md`, which Obsidian identifies poorly.
-3. **11 against the text tables:** built-in sentences are writing, held in TOML.
+3. ~~**11 against the text tables.**~~ Settled: they move to Markdown.
 4. **10 against 3:** the more places can answer, the less the tree predicts. REQ-EI-15's "which file said this" is the counterweight; every chunking feature probably needs one.
 5. **7 against storylines:** progress needs conditions. Proposed: more tags the engine sets (`#asked`, `#acted`, `#arrive`), never operators.
 6. **7 against 2:** hard cases go to Rhai, which `/inspect` can't explain.
 
 ### Proposed changes to the principles
 
-For Bruce to decide:
-1. **Principle 7:** restate it as the language it is (tags for states, actions, outcomes, chapters, other things' states, plus `requires: { has }`), name what's next (values), and say how it grows: by tags the engine sets, never by operators.
-2. **Principle 11:** either the built-in text tables move to Markdown (a `world/text.md` of `## When:`-style sections), or the principle names them as the exception: short system sentences, not story.
-3. **Principle 12, degrade well** (raised 2026-12-03, not yet answered): a world plays the same on any client, with or without models, images or a sidebar; every optional feature has an authored or built-in fallback.
-4. **A rule for 5 against 9:** *proposed*: `validate` and `/reload` notice a rename done outside the console and offer to fix references, so Obsidian stays usable.
+All four decided by Bruce, 2026-12-03, and written into `REQUIREMENTS.md` › 4. Principles:
+1. ~~Principle 7~~ restated as the language it is; values come next; it grows only by tags the engine sets, never by operators.
+2. ~~Principle 11~~ holds without exception: the text tables move to Markdown (`design/ENGINE_TEXT.md` › Moving to Markdown), because games are built and bundled for play. The build is a new hole (› Holes, 21).
+3. ~~Principle 12, degrade well~~ added.
+4. ~~5 against 9~~ settled: an edit outside the console is noticed and repaired, never refused (principle 5, REQ-WS-10).
 
 ## Holes
 
@@ -72,6 +72,7 @@ Ranked by when `PLAN.md` needs them.
 | 17 | **Installed worlds with problems:** whether play starts, and what the player sees, since author notes are hidden. CLI exit codes live only in an ideas doc. | Phase 10 | REQ-PC-17; `design/CLI_DESIGN.md:275-288` |
 | 18 | **Accessibility:** play on a terminal is always full-screen with mouse capture; there's no line mode a screen-reader user can choose. | Before sharing widely | REQ-CON-22, REQ-CON-70 |
 | 19 | **Several authors:** install paths use the first author; edits are "handled by git"; identity is `$USER`. | Later | REQ-CLI-12, 15; REQ-WS-7 |
+| 21 | **Built games:** what `package` builds, whether installs keep the Markdown, and what the build carries. Play reads Markdown today. | Phase 10, and principle 11's text move | `design/ENGINE_IMPROVEMENTS.md` › Built games |
 | 20 | **Other clients and the API:** no wire format for actions and results, though `PLAYER_COMMANDS.md` promises Godot, Swift and Node clients. Not in `PLAN.md`. | Later | `design/PLAYER_COMMANDS.md:3`, `REQUIREMENTS.md:105` |
 
 Smaller ones, unspecified: the real `game/` folder's format (`design/STATES.md:94`), counts for identical copies (`:235`), one-way doors (`:268`), which types can be found while hidden (`:301`), undo (REQ-ENG-50).
@@ -141,6 +142,6 @@ The questions still open, by doc, are in each doc's own Open questions section; 
 
 ## Next steps
 
-1. **Bruce decides** principles 7, 11 and 12 and the 5-against-9 rule (› Proposed changes); then holes 1 to 4, which Phase 7 needs.
+1. ~~**Bruce decides** the principles~~ (done 2026-12-03); next, holes 1 to 4, which Phase 7 needs.
 2. **Commander cleanup pass:** every commander row above, in one or two commits, striking each through here.
 3. **Messages to the coders**, once Bruce has seen this: the coder for contradictions 5 to 8, the retired-marker and stale ENGINE and CLI lines, and the fixtures; the console coder for 2, 3, 10 and 11, its stale lines, and REQ-CON-19 to 21 with the unknown-input log change (REQ-LLM-11).

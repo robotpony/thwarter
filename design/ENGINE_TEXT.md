@@ -21,6 +21,33 @@ nothing = ["Nothing happens.", "Nothing seems to happen.", "That does nothing."]
 - `{or}` and `{list}` join lists as they do in `[play]`. A placeholder the call doesn't supply, or a key the defaults don't have, is a warning.
 - One type, `Texts`, holds every table and answers `text(key, &args)`. It's the coder's, built from `engines::play_text`.
 
+## Moving to Markdown
+
+Decided by Bruce, 2026-12-03, not built: the text tables move from TOML to Markdown, so principle 11 holds without an exception. Sentences are writing; TOML keeps settings only. A finished game is built and bundled for play, so the form an author writes in doesn't slow play.
+
+```markdown
+<!-- world/text/engine.md -->
+---
+type: text
+table: engine
+---
+## no_exit
+You can't go {direction} from here.
+
+## nothing
+- Nothing happens.
+- Nothing seems to happen.
+- That does nothing.
+```
+
+- Each key is a `##` heading and its text the paragraph under it. A list is the variants, picked by turn as today. Placeholders, `{or}` and `{list}` don't change.
+- Defaults move to `src/builtins/text/play.md`, `engine.md` and `console.md`. A world rewords in `world/text/play.md` and `world/text/engine.md` (`text/` joins `world/`'s reserved names); an author rewords the console in `$XDG_CONFIG_HOME/thwarter/text/console.md`.
+- Settings stay TOML: `show_room_names` and the other true-or-false keys move out of the tables into `world.toml`'s `[play]` settings, and `[verbs]` aliases stay where they are.
+- An unknown key or a missing placeholder warns as today, naming the file and heading.
+- *Proposed*: worlds with `[play]` or `[engine]` sentences in `world.toml` keep loading, with a warning that `validate` can move them, until the next format version.
+
+Until it's built, the TOML tables below are what works.
+
 ## Where tables live
 
 | Table | Defaults (compiled in) | Overridden in | Covers |
