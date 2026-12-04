@@ -8,6 +8,7 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 
 ### Added
 
+- Bruce's answers of 2026-12-03: a chapter scoped to an area applies together with the story's chapter, nearer in the cascade (`design/STATES.md` › Chapters); the commander drafts each test world after asking its questions, and `escape-room` is Phase 7's sample world (`design/TEST_WORLDS.md`, `PLAN.md`).
 - `design/SECTIONS.md`, `design/CONTENT_REQUIREMENTS.md` REQ-CF-33 to 35 and `design/ENGINE_TEXT.md` describe the cascade, `## Here`, value tags and the `validate` hint and warning as the coder built them in 5fdaf1a (0.103.0); `design/GAPS.md` strikes the coder's three contradictions.
 - `design/TEST_WORLDS.md` and `PLAN.md` › Phase 14: an escape room, a terminal to hack out of the game through, and an original castle quest, built in order to test the engine and syntax (Bruce, 2026-12-03).
 - `design/CONTENT_REQUIREMENTS.md` › REQ-CF-35: `validate` warns when one `#` name is used as two kinds (state, chapter, reason, topic, engine outcome); no prefixes for now (Bruce, 2026-12-03).

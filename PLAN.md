@@ -40,11 +40,12 @@ Done when a locked-door puzzle plays from both sides.
 
 ## Phase 7 · A real sample world
 
-Bruce authors it with the console coder, starting now, using what exists and growing as features land. Done when it plays start to finish and has a transcript test.
+The sample world is `escape-room`, the first test world (Bruce, 2026-12-03): the commander asks Bruce its questions, drafts it, and Bruce revises it, growing the engine and tooling as it needs. Done when it plays start to finish and has a transcript test.
 
 - [x] Done (squashed): 19 items, the test world restarted and every playtest ask so far: `where`, `enter`, `look <direction>`, typo suggestions, `/list`, `/map` of the whole world, bare command names, prose room views, door states, `drop`, `give`, `talk`, `ask`, `take all`, `wait`, `again`, `it` and the story verbs, to 0.90.0; the full list is `git show a33296b:PLAN.md`, and the story verbs are in `git show c485a58:PLAN.md`.
-- [ ] Write the world: a short story that uses states, chapters, templates and a door [Bruce, console]
+- [ ] Write `escape-room`: questions first, then a draft for Bruce to revise [commander, Bruce] (`design/TEST_WORLDS.md`)
 - [ ] A transcript that plays it through [console] (REQ-CON-9)
+- [ ] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
 - [x] Decide holes 1, 3 and 4 with Bruce: value tags, sections replace the description, endings tracked (Bruce, 2026-12-03)
@@ -57,7 +58,7 @@ Bruce authors it with the console coder, starting now, using what exists and gro
 - [x] Value tags in headings: `@story.king:dead` [coder] (`design/SECTIONS.md` › Open questions, 1)
 - [x] A matching description section replaces the description [coder] (`design/SECTIONS.md` › Open questions, 3)
 - [ ] Develop endings with examples from the sample world [commander, Bruce] (`design/ENGINE_IMPROVEMENTS.md` › Endings)
-- [ ] Clean up the commander's inconsistencies, then message the coders theirs [commander] (`design/GAPS.md` › Inconsistencies)
+- [x] Clean up the commander's inconsistencies, then message the coders theirs (34572aa; coders' fixes in 101206f and 5fdaf1a)
 
 ## Phase 8 · Text as data
 
@@ -137,7 +138,7 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 
 Three small worlds that test the engine, the format and the tooling on real content, built in order, each tuning the tooling it needs (Bruce, 2026-12-03). Done when all three play through in transcripts.
 
-- [ ] `escape-room`: outline, write, file the friction, record a transcript [commander, Bruce] (`design/TEST_WORLDS.md`)
+- [ ] `escape-room`: Phase 7's sample world, tracked there
 - [ ] `terminal`, the same way [commander, Bruce] (`design/TEST_WORLDS.md`)
 - [ ] `castle`, an original quest, the same way [commander, Bruce] (`design/TEST_WORLDS.md`)
 

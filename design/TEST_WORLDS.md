@@ -16,13 +16,13 @@ Each world SHOULD be small enough to finish in a sitting, and SHOULD use every f
 
 ## How each one is built
 
-1. Outline the world with Bruce: rooms, the puzzle chain and the ending.
-2. Write it in the console, as an author would, and note every place the tooling or format gets in the way.
-3. File those as `PLAN.md` items or `BUGS.md` entries for their owner, and fix the docs where the world shows a rule is wrong.
+1. Ask Bruce the world's questions before drafting: premise, rooms, the puzzle chain, the ending, and anything the row above leaves open.
+2. Draft the outline and files in the console, as an author would; Bruce revises.
+3. Note every place the tooling or format gets in the way, and file each as a `PLAN.md` item or `BUGS.md` entry for its owner, fixing the docs where the world shows a rule is wrong.
 4. Record a transcript that plays it start to finish (REQ-CON-9).
 5. Move on to the next world.
 
 ## Open questions
 
-1. Who writes each world: Bruce with the console coder, as Phase 7's sample world, or the commander drafting and Bruce revising?
-2. Does Phase 7's "real sample world" become world 1, or stay a fourth, separate world?
+1. ~~Who writes each world?~~ Settled by Bruce, 2026-12-03: the commander drafts each one and Bruce revises it, and the commander asks Bruce its questions before starting each draft.
+2. ~~Is Phase 7's sample world separate?~~ Settled by Bruce, 2026-12-03: `escape-room` is Phase 7's sample world.

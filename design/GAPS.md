@@ -64,7 +64,7 @@ Ranked by when `PLAN.md` needs them.
 | 9 | **Id grammar:** characters, case and spaces. | Now (the test world) | `design/ENGINE_REQUIREMENTS.md:42` |
 | 10 | **Game commands every client needs** (PC Q4). | Phase 6 | `design/PLAYER_COMMANDS.md:107`, `PLAN.md:37` |
 | 11 | **Response hints:** cited as `STATES.md` › Responses, which holds no such spec. | Phase 11 | `PLAN.md:93`, `design/CONSOLE_REQUIREMENTS.md:132`, `design/STATES.md:347-355` |
-| 12 | **Chapters:** play holds one chapter, but chapters can be scoped. What entering a scoped chapter does to the root one, how a chapter is left, and what a root chapter may change mid-game. | Phase 7 | `design/STATES.md:92`, `:155`, `:169` |
+| 12 | **Chapters:** partly settled 2026-12-03: a scoped chapter applies together with the story's, nearer in the cascade (`design/STATES.md` › Chapters). Still open: how a chapter is left, and what a root chapter may change mid-game. | Phase 7 | `design/STATES.md:92`, `:155`, `:169` |
 | 13 | **Phase 9 formats:** prompt files, style files and how a thing names its style, and the logging design REQ-LLM-8 to 10 constrain. | Phase 9 | REQ-LLM-6; `design/CONSOLE_REQUIREMENTS.md:123` |
 | 14 | **Hidden sections:** REQ-ENG-35 knows `When:` and `Unless:`; `## Improvise:` and the card parts need a general rule for sections never shown. | Phases 12, 13 | `design/ENGINE_REQUIREMENTS.md:80` |
 | 15 | **Conversations:** how topic lists from several files make one menu; remembering what's been asked. | Phase 13 | REQ-PC-31, REQ-EI-13; EI Conversations Q2 |
