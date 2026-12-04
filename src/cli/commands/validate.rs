@@ -39,6 +39,10 @@ pub fn validate_command(
     for problem in &validation.problems {
         formatter.print_error(problem);
     }
+    // Hints aren't warnings and aren't counted (REQ-CF-34).
+    for hint in &validation.hints {
+        formatter.print_line("hint", &format!("HINT: {}", hint));
+    }
     // Apart from warnings, and not counted as one (REQ-CLI-19).
     for line in validation.not_written_lines() {
         formatter.print_line("not_written", &line);

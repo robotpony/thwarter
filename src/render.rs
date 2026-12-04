@@ -236,9 +236,21 @@ pub fn play_blocks(view: &LocationView, links: Resolver, text: &crate::engines::
         }
         blocks.extend(prose);
     }
+    // The things that say themselves (`## Here`, REQ-CF-33), as one
+    // paragraph after the description, in place of their names below.
+    let said = |id: &str| view.here.iter().any(|(h, _)| h == id);
+    if !view.here.is_empty() {
+        let sentences: Vec<&str> = view.here.iter().map(|(_, t)| t.trim()).collect();
+        let mut prose = prose_blocks(&sentences.join(" "), links).blocks;
+        if let Some(first) = prose.first_mut() {
+            first.space_before = !blocks.is_empty();
+        }
+        blocks.extend(prose);
+    }
     // Who's here, straight after the description.
-    if !view.characters.is_empty() {
-        let names: Vec<String> = view.characters.iter().map(|c| c.display_name()).collect();
+    let characters: Vec<&crate::engines::EntityRef> = view.characters.iter().filter(|c| !said(&c.id)).collect();
+    if !characters.is_empty() {
+        let names: Vec<String> = characters.iter().map(|c| c.display_name()).collect();
         let template = if names.len() == 1 { &text.character } else { &text.characters };
         blocks.push(Block::line(BlockKind::Here, text.fill(template, &names), false));
     }
@@ -286,7 +298,7 @@ fn seen(view: &LocationView, text: &crate::engines::play_text::PlayText) -> Opti
     let names: Vec<String> = view
         .objects
         .iter()
-        .filter(|o| !view.scenery.contains(&o.id))
+        .filter(|o| !view.scenery.contains(&o.id) && !view.here.iter().any(|(h, _)| *h == o.id))
         .map(|o| crate::engines::play_text::with_article(&o.display_name()))
         .collect();
     (!names.is_empty()).then(|| Block::line(BlockKind::Here, text.fill(&text.objects, &names), false))
@@ -304,6 +316,10 @@ pub fn held_line(view: &LocationView, text: &crate::engines::play_text::PlayText
             continue;
         }
         within.push(&held.thing.id);
+        // A thing that says itself (`## Here`) isn't listed by name.
+        if holder.is_none() && view.here.iter().any(|(h, _)| *h == held.thing.id) {
+            continue;
+        }
         let name = crate::engines::play_text::with_article(&held.thing.display_name());
         match groups.iter_mut().find(|(h, _)| h.holder == held.holder) {
             Some((_, names)) => names.push(name),
@@ -793,6 +809,7 @@ mod tests {
                 ExitView { direction: "down".into(), target: "castle/cellar".into(), target_exists: false, door: None },
             ],
             held: Vec::new(),
+            here: Vec::new(),
             scenery: vec!["fountain".into()],
             characters: vec![
                 EntityRef { id: "guard-captain".into(), name: Some("Captain Marcus".into()), state: None },

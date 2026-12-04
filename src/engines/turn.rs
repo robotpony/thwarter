@@ -4,16 +4,21 @@
 //! (`## Unless:`, when none are).
 //!
 //! The set holds `@` for each thing the player holds and the room they're
-//! in, `#` for the chapter, and `#` for the current state of the thing
-//! being shown. Tags on other things' states and on values wait on Bruce.
+//! in, `#` for the chapter, `#` for the current state of the thing being
+//! shown, `@thing:state` for every thing's state, and `@story.king:dead`
+//! for a value (checked as asked, by `value_tag`).
 //!
 //! A section is description when it matches without an action's tags,
 //! and a reply when it names the turn's `#<verb>`. Replies match after
 //! the action, against its outcome (`design/SECTIONS.md` › Outcomes and
 //! replies): the state the target moved into, or the reason it didn't
 //! (`no-action`, `wrong-key`). A section in a state file that names no
-//! outcome means "ended up here". A thing's own reply replaces its
-//! template's for the same action and outcome.
+//! outcome means "ended up here".
+//!
+//! Text cascades, and one answer shows (`design/SECTIONS.md` › Which files
+//! answer an action): the nearest place with a match answers, the most
+//! tags win there, and the seed picks among sections with the same tags.
+//! A matching description section replaces the description.
 
 use crate::engines::bundles::Thing;
 use crate::engines::layers::{strip_comments, Section};
@@ -24,39 +29,63 @@ use std::collections::BTreeSet;
 /// The tags of one turn.
 pub type Tags = BTreeSet<String>;
 
-/// A section with where it came from: the state file it's in, if any,
-/// and whether it's the thing's own or its template's.
+/// A section with the state file it's in, if any.
 struct Found<'a> {
     section: &'a Section,
     state_file: Option<&'a str>,
-    own: bool,
 }
 
-/// A thing's sections for its state `current`: its templates' (the most
-/// distant first) and their files for that state, then its own index and
-/// its own file for that state. Reserved replies are left out.
-fn sections<'a>(thing: &'a Thing, current: Option<&'a str>) -> Vec<Found<'a>> {
+/// Where a thing's text is looked for, the nearest first, one layer a
+/// place (`design/SECTIONS.md` › Which files answer an action): its state
+/// file for `current`, its own file, then its templates' files for that
+/// state and its templates, the nearest template first. Reserved replies
+/// and rewordings of built-in replies are left out.
+fn places<'a>(thing: &'a Thing, current: Option<&'a str>) -> Vec<Vec<Found<'a>>> {
+    places_of(thing, current, |s| s.reserved().is_none() && !rewords_a_reply(s))
+}
+
+/// `places`, keeping the sections `keep` allows.
+fn places_of<'a>(thing: &'a Thing, current: Option<&'a str>, keep: impl Fn(&Section) -> bool) -> Vec<Vec<Found<'a>>> {
     let mut out = Vec::new();
-    let mut push = |layer: &'a crate::engines::layers::Layer, state_file: Option<&'a str>, own: bool| {
-        for section in layer.sections.iter().filter(|s| s.reserved().is_none() && !rewords_a_reply(s)) {
-            out.push(Found { section, state_file, own });
-        }
+    let mut push = |layer: &'a crate::engines::layers::Layer, state_file: Option<&'a str>| {
+        out.push(layer.sections.iter().filter(|s| keep(s)).map(|section| Found { section, state_file }).collect());
     };
-    for template in &thing.templates {
-        push(template, None, false);
-    }
-    if let Some(s) = current {
-        for layer in thing.template_states.get(s).into_iter().flatten() {
-            push(layer, Some(s), false);
-        }
-    }
-    push(&thing.index, None, true);
     if let Some(s) = current {
         if let Some(layer) = thing.states.get(s) {
-            push(layer, Some(s), true);
+            push(layer, Some(s));
         }
     }
+    push(&thing.index, None);
+    if let Some(s) = current {
+        for layer in thing.template_states.get(s).into_iter().flatten().rev() {
+            push(layer, Some(s));
+        }
+    }
+    for template in thing.templates.iter().rev() {
+        push(template, None);
+    }
     out
+}
+
+/// The one answer among a place's matches (`design/SECTIONS.md` › Which
+/// files answer an action): the most tags wins, and among sections with
+/// the same tags as the first of those, the game's seed picks one, salted
+/// with `salt` and the turn so a replay turns out the same (REQ-ENG-66).
+fn pick<T>(state: &PlayState, salt: &str, matches: Vec<(Vec<String>, T)>) -> Option<T> {
+    let most = matches.iter().map(|(k, _)| k.len()).max()?;
+    let mut matches: Vec<(Vec<String>, T)> = matches.into_iter().filter(|(k, _)| k.len() == most).collect();
+    let first = matches[0].0.clone();
+    matches.retain(|(k, _)| *k == first);
+    let salt = format!("{}#{}@{}", salt, first.join(" "), state.turn);
+    let n = crate::engines::clock::draw(state.seed, &salt, matches.len() as u64) as usize;
+    Some(matches.swap_remove(n).1)
+}
+
+/// A section's tags, sorted, for telling variants apart.
+fn key_of(section: &Section) -> Vec<String> {
+    let mut key = section.tags.clone();
+    key.sort();
+    key
 }
 
 fn prose_of(section: &Section) -> Option<String> {
@@ -216,23 +245,40 @@ impl GameEngine {
     }
 
     /// What's shown when a clock moves `thing` into `new` (`design/STATES.md`
-    /// › Clocks): its `## When: #arrive` sections in that state's files,
-    /// or elsewhere with `#arrive #<new>`, whose other tags hold.
+    /// › Clocks): a `## When: #arrive` section in that state's files, or
+    /// elsewhere with `#arrive #<new>`, whose other tags hold. The nearest
+    /// place with one answers, as text does everywhere.
     pub(crate) fn arrival(&self, world: &WorldEngine, state: &PlayState, thing: &Thing, new: &str) -> Option<String> {
         let mut tags = self.turn_tags_in(world, state);
         tags.insert("#arrive".to_string());
         tags.insert(format!("#{}", new));
-        let mut layers: Vec<(&crate::engines::layers::Layer, bool)> = thing.templates.iter().map(|l| (l, false)).collect();
-        layers.extend(thing.template_states.get(new).into_iter().flatten().map(|l| (l, true)));
-        layers.push((&thing.index, false));
-        layers.extend(thing.states.get(new).map(|l| (l, true)));
-        let said: Vec<String> = layers
-            .into_iter()
-            .flat_map(|(layer, in_state)| layer.sections.iter().map(move |s| (s, in_state)))
-            .filter(|(s, in_state)| s.tags.iter().any(|t| t == "#arrive") && (*in_state || s.tags.iter().any(|t| *t == format!("#{}", new))) && s.matches(|t| tags.contains(t)))
-            .filter_map(|(s, _)| prose_of(s))
-            .collect();
-        (!said.is_empty()).then(|| said.join("\n\n"))
+        let has = |t: &str| tags.contains(t) || self.value_tag(world, state, t);
+        let new_tag = format!("#{}", new);
+        for place in places_of(thing, Some(new), |_| true) {
+            let matches: Vec<(Vec<String>, String)> = place
+                .iter()
+                .filter(|f| f.section.tags.iter().any(|t| t == "#arrive") && (f.state_file.is_some() || f.section.tags.contains(&new_tag)) && f.section.matches(&has))
+                .filter_map(|f| prose_of(f.section).map(|text| (key_of(f.section), text)))
+                .collect();
+            if let Some(text) = pick(state, &thing.id, matches) {
+                return Some(text);
+            }
+        }
+        None
+    }
+
+    /// Whether `tag` is a value tag that holds (`design/SECTIONS.md` › Open
+    /// questions, 1): `@story.king:dead` while `story.king` is `dead`, and
+    /// `@story.met-marta` alone while it's `true`. Equality only. A name
+    /// with no dot is a thing, which the turn's tags answer instead.
+    pub(crate) fn value_tag(&self, world: &WorldEngine, state: &PlayState, tag: &str) -> bool {
+        let Some(name) = tag.strip_prefix('@') else { return false };
+        let (name, want) = name.split_once(':').unwrap_or((name, "true"));
+        if crate::engines::variables::split(name).is_none() {
+            return false;
+        }
+        let scope = crate::engines::variables::Scope { at: crate::engines::At::play(state), this: None, here: None };
+        world.variable(name, &scope).is_some_and(|v| v == want)
     }
 
     /// A thing's current state in play.
@@ -245,22 +291,26 @@ impl GameEngine {
             .or_else(|| thing.starting_state.clone())
     }
 
-    /// A thing's description for this turn: `base` (its prose) and then
-    /// each of its sections that matches, in file order. A section in a
-    /// state file applies only while the thing is in that state.
+    /// A thing's description for this turn (`design/SECTIONS.md` › Which
+    /// files answer an action): a matching description section replaces
+    /// `base` (its prose), and the nearest place with one answers, the
+    /// most tags winning there. A section in a state file applies only
+    /// while the thing is in that state.
     pub(crate) fn describe(&self, world: &WorldEngine, state: &PlayState, kind: EntityKind, id: &str, base: &str) -> String {
-        let Some(thing) = world.thing(kind, id) else { return base.to_string() };
+        let Some(thing) = world.thing(kind, id) else { return base.trim().to_string() };
         let current = self.current_state(world, state, kind, id);
         let mut tags = self.turn_tags_in(world, state);
         if let Some(s) = &current {
             tags.insert(format!("#{}", s));
         }
-        let mut parts: Vec<String> = Vec::new();
-        if !base.trim().is_empty() {
-            parts.push(base.trim().to_string());
+        let has = |t: &str| tags.contains(t) || self.value_tag(world, state, t);
+        for place in places(thing, current.as_deref()) {
+            let matches: Vec<(Vec<String>, String)> = place.iter().filter(|f| f.section.matches(&has)).filter_map(|f| prose_of(f.section).map(|text| (key_of(f.section), text))).collect();
+            if let Some(text) = pick(state, id, matches) {
+                return text;
+            }
         }
-        parts.extend(sections(thing, current.as_deref()).into_iter().filter(|f| f.section.matches(|t| tags.contains(t))).filter_map(|f| prose_of(f.section)));
-        parts.join("\n\n")
+        base.trim().to_string()
     }
 
     /// `reply_sections`, each as the thing it came from and its text.
@@ -276,10 +326,13 @@ impl GameEngine {
         self.reply_sections(world, state, verb, target, with, outcome).into_iter().filter(|r| !r.text.is_empty()).map(|r| (r.kind, r.id, r.text)).collect()
     }
 
-    /// The replies to `verb` on `target`, used with `with`, after the
-    /// action, given its outcome: the matching sections naming `#<verb>`
-    /// in the target, then in what's used, then in the room, every match
-    /// in that order, each with its ` ```thwarter ` block.
+    /// The reply to `verb` on `target`, used with `with`, after the action,
+    /// given its outcome (`design/SECTIONS.md` › Which files answer an
+    /// action): a matching section naming `#<verb>`, from the nearest place
+    /// that has one: the target's state file, the target, its templates,
+    /// then what's used, the room, and the chapter, innermost first. The
+    /// most tags wins within a place, and the seed picks among variants.
+    /// At most one, with its ` ```thwarter ` block.
     pub(crate) fn reply_sections(
         &self,
         world: &WorldEngine,
@@ -314,8 +367,8 @@ impl GameEngine {
         if let Some((_, id)) = with {
             tags.insert(format!("@{}", id));
         }
+        let has = |t: &str| tags.contains(t) || self.value_tag(world, state, t);
         let room = (EntityKind::Location, state.location.as_str());
-        let mut out = Vec::new();
         let mut seen: Vec<(EntityKind, &str)> = Vec::new();
         for (kind, id) in std::iter::once(target).chain(with).chain(std::iter::once(room)) {
             if seen.contains(&(kind, id)) {
@@ -334,67 +387,72 @@ impl GameEngine {
                 }
                 t == outcome_tag || tags.contains(t)
             };
-            let mut matched: Vec<(Vec<String>, bool, String, serde_yaml::Mapping, std::path::PathBuf)> = Vec::new();
-            for found in sections(thing, current.as_deref()) {
-                let section = found.section;
-                if section.unless || !section.tags.iter().any(|t| *t == action) {
-                    continue;
-                }
-                // Whether it names an outcome: any `#` tag besides the action.
-                let names_outcome = section.tags.iter().any(|t| t.starts_with('#') && *t != action);
-                let holds = section.tags.iter().all(|t| {
-                    if t.starts_with('@') {
-                        return tags.contains(t);
+            for place in places(thing, current.as_deref()) {
+                let mut matched: Vec<(Vec<String>, Reply)> = Vec::new();
+                for found in place {
+                    let section = found.section;
+                    if section.unless || !section.tags.iter().any(|t| *t == action) {
+                        continue;
                     }
-                    if *t == action {
-                        // An action that shares a state's name (`#open`) also
-                        // means ending up in it, unless the outcome is named.
-                        return names_outcome || !is_target || !thing.has_state(&t[1..]) || outcome.0 == t[1..];
+                    // Whether it names an outcome: any `#` tag besides the action.
+                    let names_outcome = section.tags.iter().any(|t| t.starts_with('#') && *t != action);
+                    let holds = section.tags.iter().all(|t| {
+                        if t.starts_with('@') {
+                            return has(t);
+                        }
+                        if *t == action {
+                            // An action that shares a state's name (`#open`) also
+                            // means ending up in it, unless the outcome is named.
+                            return names_outcome || !is_target || !thing.has_state(&t[1..]) || outcome.0 == t[1..];
+                        }
+                        state_tag(t)
+                    });
+                    // A state file's reply that names no outcome: ended up here.
+                    let here = match (found.state_file, names_outcome) {
+                        (Some(s), false) => !is_target || outcome.0 == s,
+                        _ => true,
+                    };
+                    if !(holds && here) {
+                        continue;
                     }
-                    state_tag(t)
-                });
-                // A state file's reply that names no outcome: ended up here.
-                let here = match (found.state_file, names_outcome) {
-                    (Some(s), false) => !is_target || outcome.0 == s,
-                    _ => true,
-                };
-                if !(holds && here) {
-                    continue;
+                    if let Some(text) = prose_of(section).or_else(|| (!section.layer.metadata.is_empty()).then(String::new)) {
+                        let reply = Reply { kind, id: id.to_string(), text, block: section.layer.metadata.clone(), path: section.layer.path.clone() };
+                        matched.push((key_of(section), reply));
+                    }
                 }
-                // Its action and outcome: the tags besides the action, and
-                // for a state file's reply that names none, that state.
-                let mut key: Vec<String> = section.tags.iter().filter(|t| **t != action).cloned().collect();
-                if let (Some(s), false) = (found.state_file, names_outcome) {
-                    key.push(format!("#{}", s));
-                }
-                // An action that shares a state's name means ending up in
-                // it, so `#open` replaces a template's open state's reply.
-                if !names_outcome && thing.has_state(&action[1..]) {
-                    key.push(action.clone());
-                }
-                key.sort();
-                key.dedup();
-                if let Some(text) = prose_of(section).or_else(|| (!section.layer.metadata.is_empty()).then(String::new)) {
-                    matched.push((key, found.own, text, section.layer.metadata.clone(), section.layer.path.clone()));
+                if let Some(reply) = pick(state, id, matched) {
+                    return vec![reply];
                 }
             }
-            // A thing's own reply replaces its template's for the same
-            // action and outcome.
-            let own_keys: Vec<Vec<String>> = matched.iter().filter(|m| m.1).map(|m| m.0.clone()).collect();
-            let matched: Vec<_> = matched.into_iter().filter(|m| m.1 || !own_keys.contains(&m.0)).collect();
-            // Several sections with the same heading are one reply's
-            // wordings: the game's seed picks one each turn
-            // (`design/STATES.md` › Clocks).
-            let mut done: Vec<&Vec<String>> = Vec::new();
-            for (key, ..) in &matched {
-                if done.contains(&key) {
-                    continue;
+        }
+        // The chapter, innermost first; its reply speaks for the target.
+        for layer in self.chapter_layers(world, state) {
+            let matched: Vec<(Vec<String>, Reply)> = layer
+                .sections
+                .iter()
+                .filter(|s| !s.unless && s.tags.iter().any(|t| *t == action) && !rewords_a_reply(s))
+                .filter(|s| s.tags.iter().all(|t| if t.starts_with('@') { has(t) } else { *t == action || *t == outcome_tag || tags.contains(t) }))
+                .filter_map(|s| {
+                    let text = prose_of(s).or_else(|| (!s.layer.metadata.is_empty()).then(String::new))?;
+                    Some((key_of(s), Reply { kind: target.0, id: target.1.to_string(), text, block: s.layer.metadata.clone(), path: s.layer.path.clone() }))
+                })
+                .collect();
+            if let Some(reply) = pick(state, target.1, matched) {
+                return vec![reply];
+            }
+        }
+        Vec::new()
+    }
+
+    /// The current chapter's files, innermost first.
+    fn chapter_layers<'a>(&self, world: &'a WorldEngine, state: &PlayState) -> Vec<&'a crate::engines::layers::Layer> {
+        let mut out = Vec::new();
+        if let Some(key) = state.chapter.as_ref().and_then(|c| world.chapter_key(c)) {
+            for n in (1..=key.path.len()).rev() {
+                let part = crate::engines::bundles::ChapterKey { scope: key.scope.clone(), path: key.path[..n].to_vec() };
+                if let Some(chapter) = world.chapters().iter().find(|c| c.key == part) {
+                    out.push(&chapter.layer);
                 }
-                done.push(key);
-                let same: Vec<&(Vec<String>, bool, String, serde_yaml::Mapping, std::path::PathBuf)> = matched.iter().filter(|m| &m.0 == key).collect();
-                let salt = format!("{}#{}@{}", id, key.join(" "), state.turn);
-                let (_, _, text, block, path) = same[crate::engines::clock::draw(state.seed, &salt, same.len() as u64) as usize].clone();
-                out.push(Reply { kind, id: id.to_string(), text, block, path });
             }
         }
         out
@@ -422,16 +480,19 @@ impl GameEngine {
         if let Some((_, id)) = about {
             tags.insert(format!("@{}", id));
         }
+        let has = |t: &str| tags.contains(t) || self.value_tag(world, state, t);
         let fits = |s: &Section| -> bool {
             if s.unless {
                 return false;
             }
             let mut hashes: Vec<&str> = s.tags.iter().map(String::as_str).filter(|t| t.starts_with('#')).collect();
             hashes.sort();
-            hashes == want && s.tags.iter().filter(|t| t.starts_with('@')).all(|t| tags.contains(t))
+            hashes == want && s.tags.iter().filter(|t| t.starts_with('@')).all(|t| has(t))
         };
-        // Each place's layers, the most authoritative first.
-        let mut places: Vec<(Option<(EntityKind, String)>, Vec<&crate::engines::layers::Layer>)> = Vec::new();
+        // Each place, the nearest first, one layer a place: the thing's
+        // state file, its own file, its templates', then the same for the
+        // room, then the chapter, innermost first.
+        let mut places: Vec<(Option<(EntityKind, String)>, &crate::engines::layers::Layer)> = Vec::new();
         if chain == Chain::Thing {
             let room = (EntityKind::Location, state.location.clone());
             for (kind, id) in about.map(|(k, id)| (k, id.to_string())).into_iter().chain(std::iter::once(room)) {
@@ -446,28 +507,13 @@ impl GameEngine {
                     layers.extend(thing.template_states.get(s).into_iter().flatten().rev());
                 }
                 layers.extend(thing.templates.iter().rev());
-                places.push((Some((kind, id)), layers));
+                places.extend(layers.into_iter().map(|l| (Some((kind, id.clone())), l)));
             }
         }
-        if let Some(key) = state.chapter.as_ref().and_then(|c| world.chapter_key(c)) {
-            for n in (1..=key.path.len()).rev() {
-                let part = crate::engines::bundles::ChapterKey { scope: key.scope.clone(), path: key.path[..n].to_vec() };
-                if let Some(chapter) = world.chapters().iter().find(|c| c.key == part) {
-                    places.push((None, vec![&chapter.layer]));
-                }
-            }
-        }
-        for (this, layers) in places {
-            let best = layers
-                .iter()
-                .flat_map(|l| l.sections.iter())
-                .filter(|s| fits(s))
-                .filter_map(|s| prose_of(s).map(|text| (s.tags.len(), text)))
-                .fold(None::<(usize, String)>, |best, (n, text)| match best {
-                    Some((m, _)) if m >= n => best,
-                    _ => Some((n, text)),
-                });
-            if let Some((_, text)) = best {
+        places.extend(self.chapter_layers(world, state).into_iter().map(|l| (None, l)));
+        for (this, layer) in places {
+            let matches: Vec<(Vec<String>, String)> = layer.sections.iter().filter(|s| fits(s)).filter_map(|s| prose_of(s).map(|text| (key_of(s), text))).collect();
+            if let Some(text) = pick(state, key, matches) {
                 let scope = crate::engines::variables::Scope {
                     at: crate::engines::At::play(state),
                     this: this.as_ref().map(|(k, id)| (*k, id.as_str())),
@@ -490,7 +536,7 @@ impl GameEngine {
         std::iter::once(&thing.index)
             .chain(thing.templates.iter().rev())
             .flat_map(|l| l.sections.iter())
-            .find(|s| s.reserved() == Some("#searched") && s.matches(|t| tags.contains(t)))
+            .find(|s| s.reserved() == Some("#searched") && s.matches(|t| tags.contains(t) || self.value_tag(world, state, t)))
             .and_then(prose_of)
     }
 }
@@ -654,8 +700,8 @@ mod tests {
         let mut state = game.start(&world, "bedroom").unwrap();
         let mut s = |line: &str| say(&game, &world, &mut state, line);
 
-        // Description: the default prose and every section that matches.
-        assert_eq!(s("x window"), "A grimy window.\n\nDaylight comes through it.");
+        // Description: a section that matches replaces the default prose.
+        assert_eq!(s("x window"), "Daylight comes through it.");
         let look = s("look");
         assert!(look.contains("A small room.") && !look.contains("long shadows"), "{}", look);
         // A verb only a heading knows is still understood (REQ-PC-14).
@@ -676,8 +722,77 @@ mod tests {
         // A refused exit's reply is the door's `#go` section.
         assert_eq!(s("go up"), "The bolt holds.");
         assert_eq!(s("open hatch"), "The hatch hangs open.");
-        assert_eq!(s("x hatch"), "A hatch.\n\nThe hatch hangs open.");
+        assert_eq!(s("x hatch"), "The hatch hangs open.");
         assert!(s("go up").starts_with("Dust."));
+    }
+
+    #[test]
+    fn text_cascades_to_one_answer_and_value_tags_match_values() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        };
+        write("world/index.md", "---\ntype: world\ntitle: T\nstart: hall\n---\n");
+        write("world/story.md", "---\ntype: story\nvars: { king: alive, met: false }\n---\n");
+        write("hall.md", "---\nid: hall\ntitle: Hall\ntype: location\nobjects: [bell, rug]\n---\nA hall.\n\n## When: @story.king:dead\nA hall in mourning.\n\n## When: @story.met\nA hall where you met someone.\n\n## When: @rug:rolled\nThe floor is bare.\n\n## When: #ring\nThe hall's reply, never shown while the bell has one.\n\n## When: #shake\nThe hall rattles.\n");
+        write("objects/bell.md", "---\nid: bell\ntitle: Bell\ntype: object\nobject_type: x\nactions:\n  ring: { sets: { story.king: dead } }\n  toll: { sets: { story.met: true } }\n---\nA bell.\n\n## When: #ring\nDong.\n\n## When: #ring @story.king:dead\nThe bell tolls for the king.\n");
+        write("objects/rug/index.md", "---\nid: rug\ntitle: Rug\ntype: object\nobject_type: x\nstate: flat\n---\nA rug.\n");
+        write("objects/rug/flat.md", "---\ninherits: index\n---\n");
+        write("objects/rug/rolled.md", "---\ninherits: index\n---\n");
+        let mut world = WorldEngine::new();
+        world.load_world(dir.path()).unwrap();
+        let game = GameEngine::new();
+        let mut state = game.start(&world, "hall").unwrap();
+        let mut s = |line: &str| say(&game, &world, &mut state, line);
+        assert!(s("look").starts_with("A hall.\n"));
+        // The bell answers, nearest; the most tags win once the king is dead.
+        assert_eq!(s("ring bell"), "The bell tolls for the king.");
+        assert_eq!(s("ring bell"), "The bell tolls for the king.");
+        // With no answer in the bell, the room's answers.
+        assert_eq!(s("shake bell"), "The hall rattles.");
+        // A matching description section replaces the description.
+        assert!(s("look").starts_with("A hall in mourning.\n"));
+        s("toll bell");
+        // A true-or-false value alone; the first written of equal ones wins.
+        assert!(s("look").starts_with("A hall in mourning.\n"));
+        // The room's section names the rug's state, so validate hints at `## Here`.
+        let hints = world.validation(false).hints;
+        assert_eq!(hints.len(), 1, "{:?}", hints);
+        assert!(hints[0].contains("`## When: @rug:rolled` describes `rug`"), "{:?}", hints);
+    }
+
+    #[test]
+    fn one_hash_name_used_as_two_kinds_is_warned_about() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        };
+        write("world/index.md", "---\ntype: world\ntitle: T\nstart: hall\n---\n");
+        write("chapters/01-flooded.md", "---\ntitle: Flooded\n---\n");
+        write("hall.md", "---\nid: hall\ntitle: Hall\ntype: location\nobjects: [pipe, valve]\ncharacters: [plumber]\n---\nA hall.\n");
+        write("objects/pipe/index.md", "---\nid: pipe\ntitle: Pipe\ntype: object\nobject_type: x\nstate: dry\nactions:\n  burst: { becomes: { this: flooded } }\n---\nA pipe.\n");
+        write("objects/pipe/dry.md", "---\ninherits: index\n---\n");
+        write("objects/pipe/flooded.md", "---\ninherits: index\n---\n");
+        write("objects/valve/index.md", "---\nid: valve\ntitle: Valve\ntype: object\nobject_type: x\nstate: shut\n---\nA valve.\n");
+        write("objects/valve/shut.md", "---\ninherits: index\n---\n");
+        write("objects/valve/actions.rhai", "fn turn(thing, turn) {\n    if turn.verb == \"turn\" {\n        return \"rusted\";\n    }\n    \"dry\"\n}\n");
+        write("npcs/plumber.md", "---\nid: plumber\ntitle: Plumber\ntype: character\ndefault_location: hall\n---\nA plumber.\n\n## When: #ask #rusted\nIt needs oil.\n");
+        let mut world = WorldEngine::new();
+        world.load_world(dir.path()).unwrap();
+        let warnings = world.current_warnings();
+        let flooded: Vec<&String> = warnings.iter().filter(|w| w.starts_with("`#flooded` is used as")).collect();
+        assert_eq!(flooded.len(), 1, "{:?}", warnings);
+        // Paths as the world was loaded, here absolute.
+        let at = |w: &str, parts: &[&str]| parts.iter().all(|p| w.contains(p));
+        assert!(at(flooded[0], &["a chapter (", "chapters/01-flooded.md) and a state (", "objects/pipe/flooded.md)"]), "{}", flooded[0]);
+        assert!(warnings.iter().any(|w| w.starts_with("`#dry` is used as a script's reason (") && at(w, &["valve/actions.rhai) and a state (", "pipe/dry.md)"])), "{:?}", warnings);
+        assert!(warnings.iter().any(|w| w.starts_with("`#rusted` is used as a script's reason (") && at(w, &["valve/actions.rhai) and a topic (", "plumber.md)"])), "{:?}", warnings);
+        // The comparison's `"turn"` isn't a reason.
+        assert!(!warnings.iter().any(|w| w.starts_with("`#turn`")), "{:?}", warnings);
     }
 
     #[test]
@@ -694,8 +809,8 @@ mod tests {
         let mut state = PlayState::new("hall");
         state.inventory.push("stick".into());
         state.inventory.push("window".into());
-        // Every match shows: the target's first, then the room's.
-        assert_eq!(say(&game, &world, &mut state, "hit window with stick"), "The glass cracks. The hall echoes with the crack.");
+        // One answer shows: the target's, the nearest place.
+        assert_eq!(say(&game, &world, &mut state, "hit window with stick"), "The glass cracks.");
         // A thing with no section for it falls back to the room's.
         let mut state = PlayState::new("hall");
         state.inventory.push("stick".into());

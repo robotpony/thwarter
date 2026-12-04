@@ -192,6 +192,10 @@ pub struct Version {
 pub struct Validation {
     pub problems: Vec<String>,
     pub warnings: Vec<String>,
+    /// Suggestions that aren't warnings, each prefixed with its file, such
+    /// as a room's section that could be a thing's `## Here` (REQ-CF-34).
+    /// Not counted in the summary.
+    pub hints: Vec<String>,
     /// Names the world mentions but nothing defines yet (REQ-ENG-55).
     /// Neither problems nor warnings: a world being written has them.
     pub not_written: Vec<Unwritten>,
@@ -889,6 +893,58 @@ impl WorldEngine {
             }
         }
         out
+    }
+
+    /// One `#` name used as two kinds (REQ-CF-35): a state, a chapter, a
+    /// script's reason, a topic, or an engine outcome, each with the places
+    /// it's used, since a heading's `#name` matches any of them. A state
+    /// named like an outcome alone is `reserved_state_warnings`' to report.
+    fn name_clash_warnings(&self) -> Vec<String> {
+        use std::collections::BTreeMap;
+        // Name, then kind, then the files that use it that way.
+        let mut uses: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>> = BTreeMap::new();
+        let mut add = |name: &str, kind: &'static str, place: String| {
+            uses.entry(name.to_string()).or_default().entry(kind).or_default().insert(place);
+        };
+        for thing in self.things.values() {
+            for (name, layer) in &thing.states {
+                add(name, "a state", layer.path.display().to_string());
+            }
+            for (name, layers) in &thing.template_states {
+                for layer in layers {
+                    add(name, "a state", layer.path.display().to_string());
+                }
+            }
+            for script in &thing.scripts {
+                for reason in crate::engines::scripts::reasons(&script.source) {
+                    add(&reason, "a script's reason", script.path.display().to_string());
+                }
+            }
+            let layers = thing.templates.iter().chain(std::iter::once(&thing.index)).chain(thing.states.values());
+            for layer in layers {
+                for section in layer.sections.iter().filter(|s| s.tags.iter().any(|t| t == "#ask")) {
+                    for tag in section.tags.iter().filter(|t| t.starts_with('#') && *t != "#ask") {
+                        add(&tag[1..], "a topic", layer.path.display().to_string());
+                    }
+                }
+            }
+        }
+        for chapter in &self.chapters {
+            add(chapter.name(), "a chapter", chapter.layer.path.display().to_string());
+        }
+        for tag in crate::engines::layers::RESERVED_TAGS {
+            add(&tag[1..], "an engine outcome", "the engine".to_string());
+        }
+        let mut warnings = Vec::new();
+        for (name, kinds) in uses {
+            let names: Vec<&str> = kinds.keys().copied().collect();
+            if names.len() < 2 || names == ["a state", "an engine outcome"] {
+                continue;
+            }
+            let each: Vec<String> = kinds.iter().map(|(kind, places)| format!("{} ({})", kind, places.iter().cloned().collect::<Vec<_>>().join(", "))).collect();
+            warnings.push(format!("`#{}` is used as {}, and a heading's `#{}` matches any of them; rename one", name, each.join(" and "), name));
+        }
+        warnings
     }
 
     /// A state file nothing can switch its thing into, so it never
@@ -1675,6 +1731,7 @@ impl WorldEngine {
         warnings.extend(self.play_text_warnings.iter().cloned());
         warnings.extend(self.door_warnings());
         warnings.extend(self.reserved_state_warnings());
+        warnings.extend(self.name_clash_warnings());
         warnings.extend(self.unreached_state_warnings());
         warnings.extend(self.verb_alias_warnings());
         warnings.extend(self.clock_warnings());
@@ -1686,7 +1743,41 @@ impl WorldEngine {
     /// client that checks a world calls this, so the console's check and
     /// the command line's never differ (REQ-ENG-44).
     pub fn validation(&self, strict: bool) -> Validation {
-        Validation { problems: self.current_problems(strict), warnings: self.current_warnings(), not_written: self.not_written() }
+        Validation { problems: self.current_problems(strict), warnings: self.current_warnings(), hints: self.current_hints(), not_written: self.not_written() }
+    }
+
+    /// Suggestions for the world as it is now, which aren't warnings: a
+    /// room's description section that names only the states of things in
+    /// that room (`## When: @wallpaper:peeled`) could be each thing's own
+    /// `## Here` instead (REQ-CF-34). A thing the room doesn't hold, such as
+    /// the weather, describes the place, so it's left alone.
+    pub fn current_hints(&self) -> Vec<String> {
+        let mut hints = Vec::new();
+        let mut rooms: Vec<&bundles::Thing> = self.things_iter().filter(|t| t.kind == EntityKind::Location).collect();
+        rooms.sort_by(|a, b| a.id.cmp(&b.id));
+        for room in rooms {
+            let in_room = |id: &str| {
+                self.placement(id).contains(&Holder::Room(room.id.clone()))
+                    || self.doors.get(id).is_some_and(|d| d.sides.iter().any(|s| s.room == room.id))
+            };
+            for layer in std::iter::once(&room.index).chain(room.states.values()) {
+                for section in layer.sections.iter().filter(|s| !s.unless && s.tags.iter().all(|t| t.starts_with('@'))) {
+                    let things: Vec<&str> = section.tags.iter().filter_map(|t| t[1..].split_once(':')).map(|(id, _)| id).filter(|id| !id.contains('.')).collect();
+                    if things.is_empty() || things.len() != section.tags.len() || !things.iter().all(|id| *id != room.id && in_room(id)) {
+                        continue;
+                    }
+                    for id in things {
+                        hints.push(format!(
+                            "{}: `## When: {}` describes `{}`, which is in this room; it could be a `## Here` section in that thing's own file for that state",
+                            layer.path.display(),
+                            section.tags.join(" "),
+                            id
+                        ));
+                    }
+                }
+            }
+        }
+        hints
     }
 
     /// The one file `(kind, id)` was loaded from. An error if it wasn't
@@ -1927,6 +2018,7 @@ impl WorldEngine {
                 .collect(),
             objects,
             held,
+            here: Vec::new(),
         })
     }
 

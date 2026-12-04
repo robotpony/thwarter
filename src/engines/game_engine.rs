@@ -234,6 +234,23 @@ impl GameEngine {
                 }
             }
         }
+        // Each visible thing's own sentence in the room (REQ-CF-33): doors
+        // with the description, then people, things and what they hold.
+        let chapter = state.chapter.as_ref().and_then(|c| world.chapter_key(c));
+        let mut seen_here: Vec<(EntityKind, String)> = doors_here(&view).into_iter().map(|d| (EntityKind::Door, d.id)).collect();
+        seen_here.extend(view.characters.iter().map(|c| (EntityKind::Character, c.id.clone())));
+        seen_here.extend(view.objects.iter().map(|o| (EntityKind::Object, o.id.clone())));
+        seen_here.extend(view.held.iter().map(|h| (EntityKind::Object, h.thing.id.clone())));
+        for (kind, id) in seen_here {
+            let Some(thing) = world.thing(kind, &id) else { continue };
+            let current = self.current_state(world, state, kind, &id);
+            if let Some(text) = thing.here(current.as_deref(), chapter.as_ref()) {
+                let text = world.fill(text, &Scope { at: At::play(state), this: Some((kind, &id)), here: None });
+                if !view.here.iter().any(|(seen, _)| *seen == id) {
+                    view.here.push((id, text));
+                }
+            }
+        }
         Some(view)
     }
 
@@ -2315,7 +2332,7 @@ mod tests {
         assert_eq!(game.act(&world, &mut state, &PlayAction::Wait).text, "Time passes.\n\nThe bread has gone hard.");
         game.act(&world, &mut state, &PlayAction::Wait);
         let look = game.act(&world, &mut state, &PlayAction::Look).text;
-        assert!(look.contains("Puddles form.") && !look.contains("Weather"), "{}", look);
+        assert!(look.contains("Puddles form.") && !look.contains("Stalls.") && !look.contains("Weather"), "{}", look);
     }
 
     #[test]

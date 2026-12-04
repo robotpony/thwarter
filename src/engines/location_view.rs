@@ -20,6 +20,10 @@ pub struct LocationView {
     /// The objects here that are scenery, part of the room's prose (no
     /// card, or `object_type: scenery`): play doesn't list them.
     pub scenery: Vec<String>,
+    /// The `## Here` sentences of the things the player can see, by id,
+    /// in the order they're shown (REQ-CF-33): each stands in for the
+    /// thing's name in the lists. Empty outside play.
+    pub here: Vec<(String, String)>,
 }
 
 /// A thing another thing holds: a photo on a wall, a key in a lock.

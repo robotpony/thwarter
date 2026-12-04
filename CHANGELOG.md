@@ -67,6 +67,25 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.103.0 (2026-12-03)
+
+### Changed
+
+- Text cascades, and one answer shows (`design/SECTIONS.md` › Which files answer an action; REQ-ENG-36, 57, 66): the nearest place with a match answers, a thing's state file first, then the thing, its templates, what's used, the room and the chapter, innermost first; the most tags win there, and the seed picks among sections with the same tags. Before, every matching section showed. A chapter's `## When: #<verb>` section now answers an action when nothing nearer does.
+- A matching description section replaces the description instead of adding to it: an open door reads only "The door stands open." (`design/SECTIONS.md` › Open questions, 3).
+
+### Added
+
+- `## Here` (REQ-CF-33): a thing's own sentence in its room, in place of its name in "You see …" and "… is here.", following its state (its state file's, else its own file's, else a template's). It's never part of the description, so a state file holding only a `## Here` keeps the description below it, and scenery shows only through it. Doors may have one, shown with the room's description. Fixture world `tests/worlds/here/` and transcript `tests/transcripts/here.txt`.
+- Value tags in headings: `@story.king:dead` matches while `story.king` is `dead`, and `@story.met-marta` alone while it's `true`. Equality only.
+- `validate` hints (REQ-CF-34, REQ-CLI-23): a room's description section that names only the states of things in that room (`## When: @wallpaper:peeled`) could be each thing's `## Here`. Hints print as `HINT:` lines and don't count as warnings. `Validation::hints` holds them for the console.
+- `validate` warns when one `#` name is used as two kinds: a state, a chapter, a script's reason, a topic or an engine outcome, naming each file (REQ-CF-35). A state named like an outcome keeps its own warning.
+
+### Fixed
+
+- A `## Here` heading in the test world showed as description text on examine.
+- Engine and CLI requirements brought in line with the code and each other (`design/GAPS.md` › Inconsistencies 5 to 8, and stale text): what a bundle may hold (REQ-ENG-11, 65), a `world/` bundle's id (REQ-ENG-12), the text guard's rule (REQ-ENG-58), renaming (REQ-ENG-7), reply sections (REQ-ENG-24), REQ-CLI-13's response markers and CLI_REQUIREMENTS' scope. REQ-ENG-49 names a model's reply as its one exception (REQ-LLM-6).
+
 ## 0.102.1 (2026-11-25)
 
 ### Changed

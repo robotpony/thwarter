@@ -130,6 +130,23 @@ impl Thing {
         self.states.contains_key(name) || self.template_states.contains_key(name)
     }
 
+    /// Its `## Here` sentence in state `current` and `chapter` (REQ-CF-33),
+    /// the nearest first: its state file, its own overlay for the chapter,
+    /// its own file, then its templates' state files and templates, the
+    /// nearest template first. `None` when none of them has one.
+    pub fn here(&self, current: Option<&str>, chapter: Option<&ChapterKey>) -> Option<&str> {
+        let state = current.and_then(|s| self.states.get(s));
+        let overlay = chapter.and_then(|c| self.overlays.get(c));
+        let template_states = current.and_then(|s| self.template_states.get(s)).into_iter().flat_map(|v| v.iter().rev());
+        state
+            .into_iter()
+            .chain(overlay)
+            .chain(std::iter::once(&self.index))
+            .chain(template_states)
+            .chain(self.templates.iter().rev())
+            .find_map(|l| l.here.as_deref())
+    }
+
     /// Every state it has, its own and its templates', sorted.
     pub fn state_names(&self) -> Vec<String> {
         let mut names: Vec<String> = self.states.keys().chain(self.template_states.keys()).cloned().collect();

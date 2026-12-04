@@ -27,6 +27,7 @@ const TOOLING: &[&str] = &[
     "notes.push(",
     "note: Some(",
     "warnings.push(",
+    "hints.push(",
     "problems.push(",
     "errors.push(",
     "warning = Some(",

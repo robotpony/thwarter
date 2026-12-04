@@ -1,0 +1,55 @@
+# world: tests/worlds/here
+# mode: play
+# copy: yes
+Playing Here World (tests/worlds/here). Type /help for commands.
+1 warning(s), such as exits to rooms not written yet. /validate lists them.
+
+A narrow parlour that smells of dust.
+
+A grey cat sleeps on the hearth. The wallpaper is peeling at one corner.
+
+You see a chest and a bowl.
+
+There's no way out.
+> look
+A narrow parlour that smells of dust.
+
+A grey cat sleeps on the hearth. The wallpaper is peeling at one corner.
+
+You see a chest and a bowl.
+
+There's no way out.
+> x wallpaper
+Faded wallpaper with a pattern of blue lace.
+> x cat
+A grey cat with one torn ear.
+> peel wallpaper
+You tear the wallpaper away, and a trapdoor drops open in the floor.
+> look
+A narrow parlour that smells of dust.
+
+A trapdoor gapes in the floor. A grey cat sleeps on the hearth.
+
+You see a chest and a bowl.
+
+You can go down through an open trapdoor.
+> x wallpaper
+A long strip of wallpaper hangs loose.
+> x trapdoor
+The trapdoor hangs open on its hinges.
+> fill bowl
+You fill the bowl, and the cat wakes to eat.
+> look
+A narrow parlour. Somewhere, a cat is purring.
+
+A trapdoor gapes in the floor. A grey cat sleeps on the hearth.
+
+You see a chest and a bowl.
+
+You can go down through an open trapdoor.
+> go down
+A cold cellar under the parlour.
+
+A trapdoor gapes in the floor.
+
+You can go up through an open trapdoor.

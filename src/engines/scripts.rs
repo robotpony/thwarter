@@ -32,6 +32,23 @@ pub struct Script {
     pub source: String,
 }
 
+/// The reasons a script returns, as written (`design/SECTIONS.md` ›
+/// Scripts): a quoted name on a line of its own, bare or after `return`
+/// (`"wrong-key"`, `return "jammed";`). Names in `become()`, comparisons
+/// and maps aren't reasons, so they're left out.
+pub fn reasons(source: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in source.lines() {
+        let line = line.trim().trim_end_matches(';').trim();
+        let line = line.strip_prefix("return ").unwrap_or(line).trim();
+        let Some(name) = line.strip_prefix('"').and_then(|l| l.strip_suffix('"')) else { continue };
+        if !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') && !out.iter().any(|r| r == name) {
+            out.push(name.to_string());
+        }
+    }
+    out
+}
+
 /// One change a script asks for.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScriptChange {

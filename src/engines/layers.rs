@@ -60,6 +60,9 @@ pub struct Layer {
     /// A ```rhai block in its prose: the thing's script, kept out of the
     /// description (`design/SECTIONS.md` › Scripts).
     pub script: Option<String>,
+    /// Its `## Here` section's prose: the thing's own sentence in a room's
+    /// view, never part of its description (REQ-CF-33).
+    pub here: Option<String>,
 }
 
 /// A `## When:` or `## Unless:` section.
@@ -98,10 +101,14 @@ impl Section {
 /// `##` headings starting `When:` or `Unless:` open a section, which runs
 /// to the next `#` or `##` heading; headings inside fenced code are
 /// ignored.
-fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Vec<String>), String> {
+fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Option<String>, Vec<String>), String> {
     let mut default: Vec<&str> = Vec::new();
     let mut sections: Vec<(bool, Vec<String>, Vec<&str>, usize)> = Vec::new();
     let mut in_section = false;
+    // `## Here` (REQ-CF-33): its lines, and how many there were.
+    let mut here: Vec<&str> = Vec::new();
+    let mut heres = 0;
+    let mut in_here = false;
     let mut fence: Option<&str> = None;
     for (n, line) in body.lines().enumerate() {
         let trimmed = line.trim_start();
@@ -113,6 +120,13 @@ fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Vec<
             fence = Some(&trimmed[..3]);
         } else if let Some(heading) = line.strip_prefix("## ").or_else(|| line.strip_prefix("# ").map(|_| "")) {
             let heading = heading.trim();
+            in_here = false;
+            if line.starts_with("## ") && matches!(heading, "Here" | "Here:") {
+                heres += 1;
+                in_here = true;
+                in_section = false;
+                continue;
+            }
             let keyword = heading.strip_prefix("When:").map(|r| (false, r)).or_else(|| heading.strip_prefix("Unless:").map(|r| (true, r)));
             match keyword {
                 Some((unless, rest)) => {
@@ -134,6 +148,12 @@ fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Vec<
                 None => in_section = false,
             }
         }
+        if in_here {
+            if heres == 1 {
+                here.push(line);
+            }
+            continue;
+        }
         match (in_section, sections.last_mut()) {
             (true, Some(section)) => section.2.push(line),
             _ => default.push(line),
@@ -141,6 +161,11 @@ fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Vec<
     }
 
     let mut warnings = Vec::new();
+    if heres > 1 {
+        warnings.push(format!("{}: a file has one `## Here` section, and this one has {}, so only the first is read", path.display(), heres));
+    }
+    let here = here.join("\n");
+    let here = (!strip_comments(&here).trim().is_empty()).then(|| here.trim().to_string());
     let default = default.join("\n").trim().to_string();
     if default.lines().any(|l| is_block_fence(l)) {
         warnings.push(format!("{}: a ```thwarter block outside a `## When:` section is shown as code; frontmatter holds the default data", path.display()));
@@ -184,7 +209,7 @@ fn split_sections(path: &Path, body: &str) -> Result<(String, Vec<Section>, Vec<
         }
         out.push(Section { unless, tags, layer: Layer { path: path.to_path_buf(), metadata, body: prose, ..Default::default() } });
     }
-    Ok((default, out, warnings))
+    Ok((default, out, here, warnings))
 }
 
 /// The prose without its ```rhai block, and the block. More than one is
@@ -241,9 +266,9 @@ impl Layer {
             Value::Mapping(map) => map,
             _ => return Err("frontmatter must be a map of keys and values".to_string()),
         };
-        let (body, sections, mut warnings) = split_sections(path, &doc.body)?;
+        let (body, sections, here, mut warnings) = split_sections(path, &doc.body)?;
         let (body, script) = take_script(path, &body, &mut warnings)?;
-        Ok(Layer { path: path.to_path_buf(), metadata, body, sections, warnings, script })
+        Ok(Layer { path: path.to_path_buf(), metadata, body, sections, warnings, script, here })
     }
 
     /// The value of a top-level key, if it is a string.
@@ -540,6 +565,20 @@ mod tests {
         let reply = layer("t.md", "---\n---\n## When: #ambiguous\nWhich one?\n");
         assert_eq!(reply.reply("#ambiguous"), Some("Which one?"));
         assert_eq!(reply.sections[0].reserved(), Some("#ambiguous"));
+    }
+
+    #[test]
+    fn a_here_section_is_kept_apart_from_the_description_and_its_sections() {
+        let l = layer("w.md", "---\n---\nLace wallpaper.\n\n## Here\nThe wallpaper is peeling.\n\n## When: #peel\nIt tears.\n");
+        assert_eq!(l.body, "Lace wallpaper.");
+        assert_eq!(l.here.as_deref(), Some("The wallpaper is peeling."));
+        assert_eq!(l.sections.len(), 1);
+        // A state file of only a `## Here` keeps the description below it.
+        let only = layer("peeling.md", "---\ninherits: index\n---\n## Here\nPeeling.\n");
+        assert!(!only.has_prose() && only.here.as_deref() == Some("Peeling."));
+        let two = layer("two.md", "---\n---\n## Here\nOne.\n\n## Here\nTwo.\n");
+        assert_eq!(two.here.as_deref(), Some("One."));
+        assert!(two.warnings.iter().any(|w| w.contains("one `## Here`")), "{:?}", two.warnings);
     }
 
     #[test]
