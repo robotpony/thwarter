@@ -236,7 +236,6 @@ impl GameEngine {
         }
         // Each visible thing's own sentence in the room (REQ-CF-33): doors
         // with the description, then people, things and what they hold.
-        let chapter = state.chapter.as_ref().and_then(|c| world.chapter_key(c));
         let mut seen_here: Vec<(EntityKind, String)> = doors_here(&view).into_iter().map(|d| (EntityKind::Door, d.id)).collect();
         seen_here.extend(view.characters.iter().map(|c| (EntityKind::Character, c.id.clone())));
         seen_here.extend(view.objects.iter().map(|o| (EntityKind::Object, o.id.clone())));
@@ -244,7 +243,7 @@ impl GameEngine {
         for (kind, id) in seen_here {
             let Some(thing) = world.thing(kind, &id) else { continue };
             let current = self.current_state(world, state, kind, &id);
-            if let Some(text) = thing.here(current.as_deref(), chapter.as_ref()) {
+            if let Some(text) = thing.here(current.as_deref(), &world.play_chapters(state, &thing.scope)) {
                 let text = world.fill(text, &Scope { at: At::play(state), this: Some((kind, &id)), here: None });
                 if !view.here.iter().any(|(seen, _)| *seen == id) {
                     view.here.push((id, text));
@@ -1119,7 +1118,7 @@ impl GameEngine {
         if let Some(chapter) = &action.chapter {
             let scope = world.thing(owner.0, owner.1).map(|t| t.scope.clone()).unwrap_or_default();
             match state.enter_chapter(world, &scope, chapter) {
-                Ok(()) => changes.push(Change::EnteredChapter { name: state.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_default() }),
+                Ok(()) => changes.push(Change::EnteredChapter { name: world.find_chapter(&scope, chapter).map(|c| c.name().to_string()).unwrap_or_default() }),
                 Err(e) => notes.push(e.to_string()),
             }
         }
@@ -1164,8 +1163,8 @@ impl GameEngine {
         let title = world.current(kind, id, At::play(state)).map(|e| e.title().to_string()).unwrap_or_else(|| id.to_string());
         let mut vars: Vec<(String, String)> = Vec::new();
         if let Some(thing) = world.thing(kind, id) {
-            let chapter = state.chapter.as_ref().and_then(|c| world.chapter_key(c));
-            if let Ok((_, merged)) = thing.build(current.as_deref(), chapter.as_ref()) {
+            let chapters = world.play_chapters(state, &thing.scope);
+            if let Ok((_, merged)) = thing.build_in(current.as_deref(), &chapters) {
                 if let Some(serde_yaml::Value::Mapping(map)) = merged.metadata.get("vars") {
                     for (k, v) in map {
                         if let Some(k) = k.as_str() {
@@ -1483,6 +1482,16 @@ impl PlayState {
 
         // A chapter that's gone falls back to the nearest earlier one in
         // its scope, or to no chapter.
+        // A save from before scoped chapters held one in `chapter`.
+        if let Some(saved) = self.chapter.take_if(|c| !c.scope.is_empty()) {
+            self.scoped.push(saved);
+        }
+        // A scoped chapter that's gone just stops applying.
+        let before = self.scoped.len();
+        self.scoped.retain(|c| world.chapter_key(c).is_some());
+        if self.scoped.len() < before {
+            warnings.push(format!("{} chapter(s) scoped to an area no longer exist, so they no longer apply", before - self.scoped.len()));
+        }
         if let Some(saved) = self.chapter.clone() {
             if world.chapter_key(&saved).is_none() {
                 let earlier = world
@@ -1528,11 +1537,21 @@ impl PlayState {
     /// Move the story to the chapter `name`, as seen from `scope` (the
     /// folder of the thing whose action moves it; empty for the root).
     /// Chapters can go back; only the new chapter and its parents apply.
+    /// A chapter scoped to an area or a thing applies beside the story's
+    /// chapter, inside its scope, never instead of it.
     pub fn enter_chapter(&mut self, world: &WorldEngine, scope: &Path, name: &str) -> Result<()> {
         let chapter = world
             .find_chapter(scope, name)
             .ok_or_else(|| anyhow::anyhow!("no chapter `{}` can be seen from {}", name, if scope.as_os_str().is_empty() { "the root".to_string() } else { format!("{}/", scope.display()) }))?;
-        self.chapter = Some(world.saved_chapter(chapter));
+        let saved = world.saved_chapter(chapter);
+        if saved.scope.is_empty() {
+            self.chapter = Some(saved);
+        } else {
+            // A scoped chapter joins the story's; one a scope, so a sibling
+            // in the same scope takes its place.
+            self.scoped.retain(|c| c.scope != saved.scope);
+            self.scoped.push(saved);
+        }
         Ok(())
     }
 }
@@ -2333,6 +2352,48 @@ mod tests {
         game.act(&world, &mut state, &PlayAction::Wait);
         let look = game.act(&world, &mut state, &PlayAction::Look).text;
         assert!(look.contains("Puddles form.") && !look.contains("Stalls.") && !look.contains("Weather"), "{}", look);
+    }
+
+    #[test]
+    fn a_scoped_chapter_applies_with_the_storys_inside_its_scope() {
+        let dir = tempfile::tempdir().unwrap();
+        let w = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(&p, text).unwrap();
+        };
+        w("world/index.md", "---\ntype: world\ntitle: House\nstart: hall\n---\n");
+        w("chapters/01-before.md", "---\ntitle: Before\n---\n");
+        w("chapters/02-after.md", "---\ntitle: After\n---\n");
+        w("hall.md", "---\nid: hall\ntitle: Hall\ntype: location\nobjects: [lever]\nconnections: { down: cellar/vault }\n---\nA hall.\n\n## When: #after\nBlack banners hang in the hall.\n\n## When: #flooded\nNever here: the flood is the cellar's.\n");
+        w("objects/lever.md", "---\nid: lever\ntitle: Lever\ntype: object\nobject_type: x\nactions:\n  pull: { chapter: after }\n---\nA lever.\n");
+        w("cellar/_index.md", "---\ntitle: Cellar\n---\n");
+        w("cellar/chapters/01-flooded.md", "---\ntitle: Flooded\n---\n");
+        w("cellar/vault.md", "---\nid: cellar/vault\ntitle: Vault\ntype: location\nobjects: [valve]\nconnections: { up: hall }\n---\nA dry vault.\n\n## When: #after\nBanners here too.\n\n## When: #after #flooded\nWater swirls under black banners.\n");
+        w("cellar/objects/valve.md", "---\nid: valve\ntitle: Valve\ntype: object\nobject_type: x\nactions:\n  turn: { chapter: flooded }\n---\nA valve.\n");
+        let mut world = WorldEngine::new();
+        world.load_world(dir.path()).unwrap();
+        assert!(world.current_problems(true).is_empty(), "{:?}", world.current_problems(true));
+        let game = GameEngine::new();
+        let mut state = game.start(&world, "hall").unwrap();
+        let act = |state: &mut PlayState, action: PlayAction| game.act(&world, state, &action).text;
+        act(&mut state, PlayAction::Use { verb: "pull".into(), noun: "lever".into(), with: None });
+        assert_eq!(state.chapter.as_ref().unwrap().name(), "after");
+        act(&mut state, PlayAction::Go("down".into()));
+        assert!(act(&mut state, PlayAction::Look).starts_with("Banners here too."));
+        act(&mut state, PlayAction::Use { verb: "turn".into(), noun: "valve".into(), with: None });
+        // The story stays in its chapter; the cellar's joins it.
+        assert_eq!(state.chapter.as_ref().unwrap().name(), "after");
+        assert_eq!(state.scoped.iter().map(|c| c.name()).collect::<Vec<_>>(), ["flooded"]);
+        assert!(act(&mut state, PlayAction::Look).starts_with("Water swirls under black banners."));
+        // Outside the cellar, only the story's chapter applies.
+        act(&mut state, PlayAction::Go("up".into()));
+        assert!(act(&mut state, PlayAction::Look).starts_with("Black banners hang in the hall."));
+        // Saves keep it, and an old save's scoped `chapter` moves beside the story's.
+        let mut old = state.clone();
+        old.chapter = old.scoped.pop();
+        assert!(old.reconcile(&world).is_empty());
+        assert!(old.chapter.is_none() && old.scoped.len() == 1);
     }
 
     #[test]

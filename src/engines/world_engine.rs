@@ -2054,11 +2054,11 @@ impl WorldEngine {
             .filter(|s| thing.has_state(s))
             .map(String::from)
             .or_else(|| thing.starting_state.clone());
-        let chapter = play.chapter.as_ref().and_then(|c| self.chapter_key(c));
-        if state == thing.starting_state && chapter.is_none() {
+        let chapters = self.play_chapters(play, &thing.scope);
+        if state == thing.starting_state && chapters.is_empty() {
             return starting();
         }
-        match thing.build(state.as_deref(), chapter.as_ref()) {
+        match thing.build_in(state.as_deref(), &chapters) {
             Ok((mut entity, _)) => {
                 self.resolve_links(&mut entity);
                 Some(entity)
@@ -2077,9 +2077,9 @@ impl WorldEngine {
             .filter(|s| thing.has_state(s))
             .map(String::from)
             .or_else(|| thing.starting_state.clone());
-        let chapter = at.play.and_then(|p| p.chapter.as_ref()).and_then(|c| self.chapter_key(c));
+        let chapters = at.play.map(|p| self.play_chapters(p, &thing.scope)).unwrap_or_default();
         thing
-            .build(state.as_deref(), chapter.as_ref())
+            .build_in(state.as_deref(), &chapters)
             .ok()
             .and_then(|(_, merged)| merged.metadata.get("visibility").and_then(|v| v.as_str()).and_then(Visibility::from_name))
             .unwrap_or_default()
@@ -2114,6 +2114,18 @@ impl WorldEngine {
     }
 
     /// The loaded chapter a save names, if it still exists.
+    /// The chapters that apply in play to something in folder `scope`,
+    /// the outermost first: the story's chapter, then each scoped chapter
+    /// whose scope holds `scope`, the nearest last (`design/STATES.md` ›
+    /// Chapters).
+    pub fn play_chapters(&self, play: &PlayState, scope: &Path) -> Vec<ChapterKey> {
+        let mut out: Vec<ChapterKey> = play.chapter.iter().filter_map(|c| self.chapter_key(c)).collect();
+        let mut scoped: Vec<ChapterKey> = play.scoped.iter().filter_map(|c| self.chapter_key(c)).filter(|k| scope.starts_with(&k.scope)).collect();
+        scoped.sort_by_key(|k| k.scope.components().count());
+        out.extend(scoped);
+        out
+    }
+
     pub fn chapter_key(&self, saved: &SavedChapter) -> Option<ChapterKey> {
         let key = ChapterKey { scope: PathBuf::from(&saved.scope), path: saved.path.clone() };
         self.chapters.iter().any(|c| c.key == key).then_some(key)

@@ -45,7 +45,7 @@ The sample world is `escape-room`, the first test world (Bruce, 2026-12-03): the
 - [x] Done (squashed): 19 items, the test world restarted and every playtest ask so far: `where`, `enter`, `look <direction>`, typo suggestions, `/list`, `/map` of the whole world, bare command names, prose room views, door states, `drop`, `give`, `talk`, `ask`, `take all`, `wait`, `again`, `it` and the story verbs, to 0.90.0; the full list is `git show a33296b:PLAN.md`, and the story verbs are in `git show c485a58:PLAN.md`.
 - [ ] Write `escape-room`: questions first, then a draft for Bruce to revise [commander, Bruce] (`design/TEST_WORLDS.md`)
 - [ ] A transcript that plays it through [console] (REQ-CON-9)
-- [ ] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)
+- [x] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
 - [x] Decide holes 1, 3 and 4 with Bruce: value tags, sections replace the description, endings tracked (Bruce, 2026-12-03)

@@ -25,6 +25,11 @@ pub struct PlayState {
     /// The chapter the story is in; `None` before the first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chapter: Option<SavedChapter>,
+    /// Chapters scoped to an area or a thing, one a scope, which apply
+    /// together with the story's chapter inside their scope, never instead
+    /// of it (`design/STATES.md` › Chapters; Bruce, 2026-12-03).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scoped: Vec<SavedChapter>,
     /// Values set in play, by full name (`story.king`, `knife.sharp`).
     /// Values are strings, and hold once set.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

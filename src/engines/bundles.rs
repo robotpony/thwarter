@@ -130,13 +130,14 @@ impl Thing {
         self.states.contains_key(name) || self.template_states.contains_key(name)
     }
 
-    /// Its `## Here` sentence in state `current` and `chapter` (REQ-CF-33),
-    /// the nearest first: its state file, its own overlay for the chapter,
+    /// Its `## Here` sentence in state `current` and `chapters` (REQ-CF-33),
+    /// the nearest first: its state file, its own overlays for the chapters,
     /// its own file, then its templates' state files and templates, the
     /// nearest template first. `None` when none of them has one.
-    pub fn here(&self, current: Option<&str>, chapter: Option<&ChapterKey>) -> Option<&str> {
+    pub fn here(&self, current: Option<&str>, chapters: &[ChapterKey]) -> Option<&str> {
         let state = current.and_then(|s| self.states.get(s));
-        let overlay = chapter.and_then(|c| self.overlays.get(c));
+        let lineage: Vec<ChapterKey> = chapters.iter().flat_map(ChapterKey::lineage).collect();
+        let overlay = lineage.iter().rev().filter_map(|c| self.overlays.get(c));
         let template_states = current.and_then(|s| self.template_states.get(s)).into_iter().flat_map(|v| v.iter().rev());
         state
             .into_iter()
@@ -159,7 +160,7 @@ impl Thing {
     /// above it, then its index, its state, then its own overlays. Within
     /// each level a parent chapter comes before its sub-chapter.
     pub fn layers<'a>(&'a self, state: Option<&str>, chapter: Option<&ChapterKey>) -> Vec<&'a Layer> {
-        self.stack(state, chapter).into_iter().map(|(layer, _)| layer).collect()
+        self.stack(state, chapter.map(std::slice::from_ref).unwrap_or(&[])).into_iter().map(|(layer, _)| layer).collect()
     }
 
     /// The reply section for a reserved tag (`#ambiguous`, `#searched`) in
@@ -170,8 +171,13 @@ impl Thing {
 
     /// `layers`, each marked whether it comes from a folder above (whose
     /// description is added to the thing's rather than replacing it).
-    fn stack<'a>(&'a self, state: Option<&str>, chapter: Option<&ChapterKey>) -> Vec<(&'a Layer, bool)> {
-        let lineage = chapter.map(ChapterKey::lineage).unwrap_or_default();
+    fn stack<'a>(&'a self, state: Option<&str>, chapters: &[ChapterKey]) -> Vec<(&'a Layer, bool)> {
+        let mut lineage: Vec<ChapterKey> = Vec::new();
+        for key in chapters.iter().flat_map(ChapterKey::lineage) {
+            if !lineage.contains(&key) {
+                lineage.push(key);
+            }
+        }
         let mut layers = Vec::new();
         let mut areas: Vec<&Path> = Vec::new();
         for overlay in &self.area_overlays {
@@ -208,8 +214,15 @@ impl Thing {
 
     /// Merge and type one version. The error is the parser's.
     pub fn build(&self, state: Option<&str>, chapter: Option<&ChapterKey>) -> Result<(ParsedEntity, Merged), String> {
+        self.build_in(state, chapter.map(std::slice::from_ref).unwrap_or(&[]))
+    }
+
+    /// `build` in several chapters at once, the outermost first: the
+    /// story's, then each scoped one the thing is inside, whose overlays
+    /// go on top (`design/STATES.md` › Chapters).
+    pub fn build_in(&self, state: Option<&str>, chapters: &[ChapterKey]) -> Result<(ParsedEntity, Merged), String> {
         let mut merged = Merged::default();
-        for (layer, from_area) in self.stack(state, chapter) {
+        for (layer, from_area) in self.stack(state, chapters) {
             if from_area {
                 merged.apply_area(layer);
             } else {

@@ -173,8 +173,8 @@ impl WorldEngine {
                     .filter(|s| thing.has_state(s))
                     .map(String::from)
                     .or_else(|| thing.starting_state.clone());
-                let chapter = play.and_then(|p| p.chapter.as_ref()).and_then(|c| self.chapter_key(c));
-                let (entity, merged) = thing.build(state.as_deref(), chapter.as_ref()).ok()?;
+                let chapters = play.map(|p| self.play_chapters(p, &thing.scope)).unwrap_or_default();
+                let (entity, merged) = thing.build_in(state.as_deref(), &chapters).ok()?;
                 if key == "title" {
                     return Some(title_of(&entity));
                 }

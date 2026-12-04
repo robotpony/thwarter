@@ -236,6 +236,12 @@ impl GameEngine {
     /// (`## When: @weather:rain`; `design/SECTIONS.md` › Open question 1).
     pub fn turn_tags_in(&self, world: &WorldEngine, state: &PlayState) -> Tags {
         let mut tags = self.turn_tags(state);
+        // A scoped chapter's names, while the player is inside its scope.
+        for key in self.scoped_here(world, state) {
+            for name in &key.path {
+                tags.insert(format!("#{}", name));
+            }
+        }
         for thing in world.things_iter() {
             if let Some(now) = self.current_state(world, state, thing.kind, &thing.id) {
                 tags.insert(format!("@{}:{}", thing.id, now));
@@ -444,10 +450,23 @@ impl GameEngine {
         Vec::new()
     }
 
-    /// The current chapter's files, innermost first.
+    /// The scoped chapters whose scope holds the player's room, the
+    /// nearest first.
+    fn scoped_here(&self, world: &WorldEngine, state: &PlayState) -> Vec<crate::engines::bundles::ChapterKey> {
+        let room = world.thing(EntityKind::Location, &state.location).map(|t| t.scope.clone()).unwrap_or_default();
+        let story = state.chapter.as_ref().and_then(|c| world.chapter_key(c));
+        let mut keys = world.play_chapters(state, &room);
+        keys.retain(|k| Some(k) != story.as_ref());
+        keys.reverse();
+        keys
+    }
+
+    /// The chapters' files, nearest first: each scoped chapter the player
+    /// is inside, then the story's, each innermost first.
     fn chapter_layers<'a>(&self, world: &'a WorldEngine, state: &PlayState) -> Vec<&'a crate::engines::layers::Layer> {
         let mut out = Vec::new();
-        if let Some(key) = state.chapter.as_ref().and_then(|c| world.chapter_key(c)) {
+        let story = state.chapter.as_ref().and_then(|c| world.chapter_key(c));
+        for key in self.scoped_here(world, state).into_iter().chain(story) {
             for n in (1..=key.path.len()).rev() {
                 let part = crate::engines::bundles::ChapterKey { scope: key.scope.clone(), path: key.path[..n].to_vec() };
                 if let Some(chapter) = world.chapters().iter().find(|c| c.key == part) {

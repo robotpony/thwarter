@@ -69,6 +69,12 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.106.0 (2026-12-03)
+
+### Changed
+
+- A chapter scoped to an area or a thing applies together with the story's chapter, never instead of it (REQ-ENG-70; `design/STATES.md` › Chapters; Bruce, 2026-12-03). `PlayState::scoped` holds them, one a scope, beside `PlayState::chapter`. Inside its scope a thing's version stacks the scoped chapter's overlays over the story's, its names are turn tags, and its files answer first in the cascade; elsewhere only the story's chapter applies. An old save whose one chapter was scoped loads with it moved beside the story's. How a scoped chapter is left is still open.
+
 ## 0.105.0 (2026-12-03)
 
 ### Added
