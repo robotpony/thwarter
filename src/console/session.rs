@@ -563,6 +563,10 @@ impl Console {
             out.push(self.t("warnings_heading", &[("count", &check.warnings.len().to_string())]));
             out.extend(check.warnings.iter().map(|w| format!("  {}", w)));
         }
+        if !check.hints.is_empty() {
+            out.push(self.t("hints_heading", &[("count", &check.hints.len().to_string())]));
+            out.extend(check.hints.iter().map(|h| format!("  {}", h)));
+        }
         out.push(check.summary());
         out.join("\n")
     }
@@ -1034,6 +1038,26 @@ mod tests {
         assert_eq!(split_args(r#"add "unclosed thing"#), vec!["add", "unclosed thing"]);
         assert_eq!(split_args("  move   lantern  well "), vec!["move", "lantern", "well"]);
         assert_eq!(split_args(r#"set body """#), vec!["set", "body", ""]);
+    }
+
+    #[test]
+    fn validate_lists_hints_apart_from_warnings() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, text).unwrap();
+        };
+        write("world/index.md", "---\ntype: world\ntitle: T\nstart: hall\n---\n");
+        write("hall.md", "---\nid: hall\ntitle: Hall\ntype: location\nobjects: [rug]\n---\nA hall.\n\n## When: @rug:rolled\nThe floor is bare.\n");
+        write("objects/rug/index.md", "---\nid: rug\ntitle: Rug\ntype: object\nobject_type: x\nstate: flat\n---\nA rug.\n");
+        write("objects/rug/flat.md", "---\ninherits: index\n---\n");
+        write("objects/rug/rolled.md", "---\ninherits: index\n---\n");
+        let mut console = Console::open(dir.path(), Mode::Edit).unwrap();
+        let (out, _) = console.handle("/validate");
+        let heading = console.t("hints_heading", &[("count", "1")]);
+        assert!(out.contains(&heading), "{}", out);
+        assert!(out.contains("`## When: @rug:rolled` describes `rug`"), "{}", out);
     }
 
     #[test]

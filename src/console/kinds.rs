@@ -59,6 +59,7 @@ const KINDS: &[(&str, Kind)] = &[
     ("reloaded", Kind::Done),
     ("problems_heading", Kind::Error),
     ("warnings_heading", Kind::Warning),
+    ("hints_heading", Kind::Note),
     ("exit_not_written", Kind::Warning),
     ("room_thing_no_card", Kind::Missing),
     ("inspect_warnings", Kind::Warning),

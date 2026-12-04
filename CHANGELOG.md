@@ -68,6 +68,12 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.103.1 (2026-12-03)
+
+### Changed
+
+- The console's `/validate` lists the engine's hints (REQ-CF-34) under their own heading after the warnings, as `thwart validate` does; they don't count as warnings.
+
 ## 0.103.0 (2026-12-03)
 
 ### Changed
