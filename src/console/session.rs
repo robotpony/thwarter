@@ -571,24 +571,15 @@ impl Console {
         out.join("\n")
     }
 
-    /// Appends one line to the unknown-input log: when, the world, the
-    /// mode, where, what kind of input (`command`, `edit`, `play`) and what
-    /// was typed, tab-separated. A log that can't be written is skipped.
+    /// Appends one line to the unknown-input log: when, the mode, what kind
+    /// of input (`command`, `edit`, `play`) and the first word typed,
+    /// tab-separated. Nothing else: no world, place or rest of the line, so
+    /// the log holds no story or personal content (REQ-LLM-8, 11). A log
+    /// that can't be written is skipped.
     pub(super) fn log_unknown(&self, kind: &str, typed: &str) {
         let Some(path) = &self.unknown_log else { return };
-        let at = match self.mode {
-            Mode::Play => self.game.as_ref().map(|g| g.location.clone()).unwrap_or_default(),
-            Mode::Edit => self.pwd(),
-        };
-        let line = format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\n",
-            chrono::Local::now().format("%Y-%m-%dT%H:%M:%S"),
-            self.world.root.display(),
-            self.mode.name(),
-            at,
-            kind,
-            typed.replace(['\t', '\n'], " ")
-        );
+        let first = typed.split_whitespace().next().unwrap_or("");
+        let line = format!("{}\t{}\t{}\t{}\n", chrono::Local::now().format("%Y-%m-%dT%H:%M:%S"), self.mode.name(), kind, first);
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
@@ -1061,30 +1052,26 @@ mod tests {
     }
 
     #[test]
-    fn unknown_input_is_logged_with_where_it_was_typed() {
+    fn unknown_input_is_logged_as_its_first_word_only() {
+        // REQ-LLM-11, 31: the `here` fixture's names, prose and path must
+        // never reach the log, only the mode, kind and first word.
         let dir = tempfile::tempdir().unwrap();
         let log = dir.path().join("state/thwarter/unknown-commands.log");
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/worlds/tiny");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/worlds/here");
         let mut console = Console::open(&root, Mode::Edit).unwrap();
         console.unknown_log = Some(log.clone());
-        console.handle("go /village/square");
-        console.handle("/bogus thing");
-        console.handle("dance");
+        console.handle("go parlour");
+        console.handle("/bogus the wallpaper in the parlour");
+        console.handle("dance with the cat's torn ear");
         console.handle("/play");
-        // An object's action is understood, so it isn't logged.
-        assert!(!console.handle("light the lantern").0.starts_with("I don't understand"));
-        console.handle("dance wildly");
+        console.handle("dance by the trapdoor");
         console.handle("look");
         let text = fs::read_to_string(&log).unwrap();
-        let rows: Vec<Vec<&str>> = text.lines().map(|l| l.split('\t').skip(2).collect()).collect();
-        assert_eq!(
-            rows,
-            vec![
-                vec!["edit", "village/square", "command", "/bogus thing"],
-                vec!["edit", "village/square", "edit", "dance"],
-                vec!["play", "village/square", "play", "dance wildly"],
-            ]
-        );
+        let rows: Vec<Vec<&str>> = text.lines().map(|l| l.split('\t').skip(1).collect()).collect();
+        assert_eq!(rows, vec![vec!["edit", "command", "/bogus"], vec!["edit", "edit", "dance"], vec!["play", "play", "dance"]]);
+        for secret in ["Here World", "tests/worlds/here", "parlour", "wallpaper", "torn ear", "trapdoor", "cat"] {
+            assert!(!text.contains(secret), "the log holds `{}`:\n{}", secret, text);
+        }
     }
 
     const FIXTURE: &str = "tests/worlds/tiny";

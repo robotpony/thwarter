@@ -70,6 +70,12 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.106.2 (2026-12-03)
+
+### Changed
+
+- The console's unknown-input log keeps only the time, mode, kind and first word typed, dropping the world path, the place and the rest of the line, so it holds no story or personal content (REQ-LLM-8, 11). Its test types a fixture world's names and prose and checks none reach the log (REQ-LLM-31).
+
 ## 0.106.1 (2026-12-03)
 
 ### Fixed
