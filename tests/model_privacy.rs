@@ -4,7 +4,9 @@
 //! call log under a throwaway `XDG_STATE_HOME`, then checks no file
 //! written there holds any of them.
 //!
-//! The console's unknown-input log (REQ-LLM-11) is the console's to add.
+//! The console's unknown-input log (REQ-LLM-11) has its own check, a unit
+//! test in `src/console/session.rs` on the same fixture world, since the log
+//! lives on `Console`.
 
 use std::path::Path;
 use std::time::Duration;
