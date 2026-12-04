@@ -1,6 +1,6 @@
 //! A person's own settings and folders (REQ-CFG-4 to 6), never in a world
 //! or a repository: `$XDG_CONFIG_HOME/thwarter/config.toml` for settings
-//! (the persona written as by default, the writing helpers' service and
+//! (the persona written as by default, the model services and their
 //! keys), `$XDG_DATA_HOME/thwarter/worlds/` for installed worlds, and
 //! `$XDG_STATE_HOME/thwarter/` for play data. Each falls back to the XDG
 //! default under the home folder.
@@ -84,10 +84,10 @@ impl PersonalConfig {
         self.table.insert("persona".into(), toml::Value::String(id.into()));
     }
 
-    /// The writing helpers' settings (`[helpers]`: service, model, key),
-    /// for the console (REQ-CON-19).
-    pub fn helpers(&self) -> Option<&toml::Table> {
-        self.table.get("helpers").and_then(|v| v.as_table())
+    /// The model services' settings (`[models]`, REQ-LLM-1), with a
+    /// warning for each thing wrong in them.
+    pub fn models(&self, warnings: &mut Vec<String>) -> crate::llm::ModelsConfig {
+        crate::llm::ModelsConfig::from_config(&self.table, warnings)
     }
 
     /// Every setting, as a table.
@@ -143,10 +143,12 @@ mod tests {
         config.set_persona("bob");
         config.save().unwrap();
 
-        std::fs::write(&path, format!("{}\n[helpers]\nservice = \"anthropic\"\n\n[someone-else]\nkeep = true\n", std::fs::read_to_string(&path).unwrap())).unwrap();
+        std::fs::write(&path, format!("{}\n[models.text]\nmodel = \"llama3.2\"\n\n[someone-else]\nkeep = true\n", std::fs::read_to_string(&path).unwrap())).unwrap();
         let mut config = PersonalConfig::load_from(&path).unwrap();
         assert_eq!(config.persona(), Some("bob"));
-        assert_eq!(config.helpers().and_then(|h| h.get("service")).and_then(|v| v.as_str()), Some("anthropic"));
+        let mut warnings = Vec::new();
+        assert_eq!(config.models(&mut warnings).text.map(|t| t.model).as_deref(), Some("llama3.2"));
+        assert!(warnings.is_empty(), "{:?}", warnings);
         config.set_persona("ann");
         config.save().unwrap();
         let text = std::fs::read_to_string(&path).unwrap();

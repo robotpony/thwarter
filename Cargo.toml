@@ -1,6 +1,6 @@
 [package]
 name = "thwarter"
-version = "0.104.0"
+version = "0.105.0"
 edition = "2021"
 description = "A Hugo-style engine for interactive fiction"
 authors = ["Thwarter Project"]
@@ -32,6 +32,7 @@ ratatui-textarea = { version = "0.9.4", default-features = false, features = ["c
 zip = { version = "9", default-features = false, features = ["deflate"] }
 regex = "1"
 rhai = { version = "1.27", default-features = false, features = ["std"] }
+ureq = { version = "2", features = ["json"] }
 
 [dev-dependencies]
 tempfile = "3.8"

@@ -115,7 +115,7 @@ Characters and objects improvise inside the author's limits, and players can pee
 - [ ] `/peek` [console, coder] (REQ-LLM-27)
 - [ ] The game's model settings in `world.toml` [coder] (REQ-LLM-32)
 - [ ] `/improvise test` [console] (REQ-LLM-33)
-- [ ] `peek` as an alias of `examine` [coder] (REQ-LLM-34)
+- [x] `peek` as an alias of `examine` [coder] (REQ-LLM-34)
 
 ## Phase 13 · Engine improvements
 

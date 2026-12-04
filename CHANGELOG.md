@@ -69,6 +69,18 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.105.0 (2026-12-03)
+
+### Added
+
+- Model services, `src/llm/` (`design/MODEL_REQUIREMENTS.md`): the person's `[models]` settings with `[models.text]` and `[models.image]` (REQ-LLM-1), replacing `[helpers]`, which is now a warning; a `TextModel` and an `ImageModel` interface, Ollama for text through `/api/generate`, and a scripted fake for tests (REQ-LLM-2, 30); replies checked against the JSON schema sent with them, with one retry (REQ-LLM-5); `play`, `timeout_play` and `timeout_edit` (REQ-LLM-7, 32); `Service::is_local` for the console's ask before a call leaves the machine (REQ-LLM-4). No image service yet: Ollama's image endpoint waits until it's confirmed against Ollama's documentation (REQ-LLM-3). Adds the `ureq` HTTP client.
+- The model call log, `$XDG_STATE_HOME/thwarter/models.log`: one line a call with only the time, kind, service, model, duration, sizes, outcome and a session id, never a prompt, reply or error text (REQ-LLM-8 to 10), and `tests/model_privacy.rs` to check it (REQ-LLM-31).
+- `peek` is an alias of `examine` (REQ-LLM-34).
+
+### Removed
+
+- `PersonalConfig::helpers`, replaced by `PersonalConfig::models`.
+
 ## 0.104.0 (2026-12-03)
 
 ### Removed

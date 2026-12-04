@@ -9,6 +9,7 @@
 l = "look"
 x = "examine"
 inspect = "examine"
+peek = "examine"
 walk = "go"
 enter = "go"
 move = "go"

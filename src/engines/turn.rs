@@ -598,6 +598,8 @@ mod tests {
 
         // An alias from the table, the defaults' and the world's.
         assert_eq!(s("x pot"), "A pot.");
+        // `peek` is a word for looking at a thing (REQ-LLM-34); `/peek` is the console's.
+        assert_eq!(s("peek pot"), "A pot.");
         assert_eq!(s("yank lever"), "Clunk.");
         // A unique prefix of two letters or more.
         assert_eq!(s("exa pot"), "A pot.");

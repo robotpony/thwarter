@@ -8,6 +8,7 @@ pub mod settings;
 pub mod packaging;
 pub mod worlds;
 pub mod console;
+pub mod llm;
 
 pub use models::*;
 pub use engines::*;
