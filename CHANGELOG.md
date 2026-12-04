@@ -8,6 +8,7 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 
 ### Added
 
+- `design/SECTIONS.md`, `design/CONTENT_REQUIREMENTS.md` REQ-CF-33 to 35 and `design/ENGINE_TEXT.md` describe the cascade, `## Here`, value tags and the `validate` hint and warning as the coder built them in 5fdaf1a (0.103.0); `design/GAPS.md` strikes the coder's three contradictions.
 - `design/TEST_WORLDS.md` and `PLAN.md` › Phase 14: an escape room, a terminal to hack out of the game through, and an original castle quest, built in order to test the engine and syntax (Bruce, 2026-12-03).
 - `design/CONTENT_REQUIREMENTS.md` › REQ-CF-35: `validate` warns when one `#` name is used as two kinds (state, chapter, reason, topic, engine outcome); no prefixes for now (Bruce, 2026-12-03).
 - `design/CONSOLE_REQUIREMENTS.md`: REQ-CON-19 to 21 retired to `design/MODEL_REQUIREMENTS.md` (REQ-LLM-1, 2, 4, 32), with play now allowed to call a model; REQ-CON-13 points to `/rewrite` and `/outline` for whole files; REQ-CON-16 keeps links, headings and `thwarter` blocks instead of retired response markers; door ids follow REQ-ENG-47; REQ-CON-34 and 35 say the first-run ask and `/author` are planned; stale text in REQ-CON-5, 7, 10, 18 and 28 fixed, and Open questions 4 to 6 answered (`design/GAPS.md` › Inconsistencies). `design/ARCHITECTURE.md`'s console rows now say bundles, saved history, `/remove`, TO WRITE, asked question sets and the menu's chapter entry are built.
