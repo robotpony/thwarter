@@ -125,7 +125,7 @@ What the engine has been asked for but can't do yet, in one set of requirements 
 - [ ] The PICTURE panel and `/pictures` [console] (REQ-EI-6)
 - [ ] Pictures in packages and installs [coder] (REQ-EI-7)
 - [ ] Character cards: the four parts, kept out of descriptions, and `## Card` for players [coder, console] (REQ-EI-8 to 11)
-- [ ] Retire `dialogue_tree` from the character model and parser [coder] (REQ-EI-12)
+- [x] Retire `dialogue_tree` from the character model and parser [coder] (REQ-EI-12)
 - [ ] Text tables as Markdown, with settings left in TOML [coder, console] (`design/ENGINE_TEXT.md` › Moving to Markdown)
 - [ ] Notice renames made outside the console and offer to repair them [coder, console] (REQ-WS-10)
 - [ ] Specify built games with Bruce [commander] (`design/ENGINE_IMPROVEMENTS.md` › Built games)

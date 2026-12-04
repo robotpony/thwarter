@@ -68,6 +68,12 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.104.0 (2026-12-03)
+
+### Removed
+
+- `dialogue_tree` (REQ-EI-12): `Character::dialogue_tree`, the parser's reading of it and its known-key entry, and the key in the sample fixtures `tests/worlds/sample/npcs/king.md` and `guard-captain.md`. Conversations are `## When: #talk` and `#ask` sections. A file that still sets it keeps it as an unread key (REQ-CF-6). Recover with `git show 03ed652:src/models/character/character.rs` and `git show 03ed652:src/parsers/markdown_parser.rs`.
+
 ## 0.103.1 (2026-12-03)
 
 ### Changed

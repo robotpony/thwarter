@@ -9,7 +9,6 @@ pub struct Character {
     pub character_type: CharacterType,
     pub default_location: Option<String>,
     pub attributes: HashMap<String, i32>,
-    pub dialogue_tree: Option<String>,
     /// Object IDs the character starts carrying.
     pub inventory: Vec<String>,
     /// Other character ID -> relationship label (e.g. "mentor", "rival").
@@ -33,7 +32,6 @@ impl Character {
             character_type: CharacterType::Npc,
             default_location: None,
             attributes: HashMap::new(),
-            dialogue_tree: None,
             inventory: Vec::new(),
             relationships: HashMap::new(),
         }

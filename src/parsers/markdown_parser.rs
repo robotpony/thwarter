@@ -38,7 +38,6 @@ pub fn known_keys(type_name: &str) -> &'static [&'static str] {
             "character_type",
             "default_location",
             "attributes",
-            "dialogue_tree",
             "inventory",
             "relationships",
             "vars",
@@ -319,10 +318,6 @@ impl MarkdownParser {
                     character.attributes.insert(k.to_string(), v as i32);
                 }
             }
-        }
-
-        if let Some(dialogue) = parsed.metadata.get("dialogue_tree").and_then(|v| v.as_str()) {
-            character.dialogue_tree = Some(dialogue.to_string());
         }
 
         character.inventory = string_sequence(&parsed.metadata, "inventory");
@@ -726,7 +721,6 @@ default_location: castle/throne-room
 attributes:
   health: 80
   wisdom: 95
-dialogue_tree: king-dialogue.yml
 inventory: [royal-scepter, crown-of-kings]
 relationships:
   - guard-captain: trusted
@@ -741,7 +735,6 @@ An elderly monarch.
         assert_eq!(c.default_location.as_deref(), Some("castle/throne-room"));
         assert_eq!(c.attributes["health"], 80);
         assert_eq!(c.attributes["wisdom"], 95);
-        assert_eq!(c.dialogue_tree.as_deref(), Some("king-dialogue.yml"));
         assert_eq!(c.inventory, vec!["royal-scepter", "crown-of-kings"]);
         assert_eq!(c.relationships["guard-captain"], "trusted");
         assert_eq!(c.relationships["old-servant"], "fond");
