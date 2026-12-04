@@ -411,6 +411,7 @@ count_file_many = "{count} files"
 count_thing_one = "{count} thing"
 count_thing_many = "{count} things"
 no_chapter = "none"
+chapter_scoped = "{chapters} + {scope}: {name}"
 
 # The status bar (panels.rs).
 bar_chapter = "chapter {chapter}"

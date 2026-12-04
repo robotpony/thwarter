@@ -70,6 +70,12 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.106.1 (2026-12-03)
+
+### Fixed
+
+- The console's status bar, GAME panel, `/status` and `game/` show a scoped chapter beside the story's while the player is inside its scope (`after + cellar: flooded`; REQ-ENG-70). They showed only the story's chapter.
+
 ## 0.106.0 (2026-12-03)
 
 ### Changed

@@ -59,7 +59,7 @@ impl Console {
         match sub.split_once('/') {
             None if sub.is_empty() => {
                 let changed: usize = game.states.values().map(|m| m.len()).sum();
-                let chapter = game.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_else(|| self.t("no_chapter", &[]));
+                let chapter = self.chapters_shown(game);
                 let carrying = if game.inventory.is_empty() { self.t("side_carrying_nothing", &[]) } else { game.inventory.join(", ") };
                 let values = if game.values.is_empty() {
                     self.t("game_folder_no_values", &[])

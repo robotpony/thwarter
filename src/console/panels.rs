@@ -54,7 +54,7 @@ impl Console {
             self.counted("warning", warnings),
         ];
         if let Some(game) = &self.game {
-            let chapter = game.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_else(|| self.t("no_chapter", &[]));
+            let chapter = self.chapters_shown(game);
             left.push(self.t("bar_chapter", &[("chapter", &chapter)]));
             left.push(self.t("bar_turn", &[("turn", &game.turn.to_string())]));
         }
@@ -75,13 +75,28 @@ impl Console {
         Some(state.join("history").join(key).with_extension("txt"))
     }
 
+    /// The story's chapter, then each scoped chapter that applies where the
+    /// player is (REQ-ENG-70), outermost first: `middle + castle: siege`.
+    pub(super) fn chapters_shown(&self, game: &crate::models::game::play::PlayState) -> String {
+        let mut shown = game.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_else(|| self.t("no_chapter", &[]));
+        let here = std::path::Path::new(&game.location);
+        for key in self.world.engine.play_chapters(game, here) {
+            if key.scope.as_os_str().is_empty() {
+                continue;
+            }
+            let name = key.path.last().cloned().unwrap_or_default();
+            shown = self.t("chapter_scoped", &[("chapters", &shown), ("scope", &key.scope.display().to_string()), ("name", &name)]);
+        }
+        shown
+    }
+
     /// `/status`: the world, where you are, the game, saves and the build.
     pub(super) fn status_report(&self) -> String {
         let mut out = vec![self.t("status_world", &[("world", &self.world.display_name()), ("path", &self.world.root.display().to_string())])];
         out.push(self.t("status_mode", &[("mode", self.mode.name()), ("place", &self.pwd())]));
         out.push(match &self.game {
             Some(game) => {
-                let chapter = game.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_else(|| self.t("no_chapter", &[]));
+                let chapter = self.chapters_shown(game);
                 self.t(
                     "status_game",
                     &[
@@ -270,7 +285,7 @@ impl Console {
                 Vec::new(),
             );
         };
-        let chapter = game.chapter.as_ref().map(|c| c.name().to_string()).unwrap_or_else(|| self.t("no_chapter", &[]));
+        let chapter = self.chapters_shown(game);
         let carrying: Vec<String> = game.inventory.iter().map(|id| self.object_title(id)).collect();
         let fixed = vec![
             Row::Heading(self.t("side_game", &[])),
@@ -581,6 +596,34 @@ mod tests {
 
     fn tiny() -> Console {
         Console::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/worlds/tiny"), Mode::Edit).unwrap()
+    }
+
+    #[test]
+    fn a_scoped_chapter_shows_beside_the_storys_where_it_applies() {
+        let dir = tempfile::tempdir().unwrap();
+        let w = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, text).unwrap();
+        };
+        w("world/index.md", "---\ntype: world\ntitle: House\nstart: hall\n---\n");
+        w("chapters/01-before.md", "---\ntitle: Before\n---\n");
+        w("chapters/02-after.md", "---\ntitle: After\n---\n");
+        w("hall.md", "---\nid: hall\ntitle: Hall\ntype: location\nobjects: [lever]\nconnections: { down: cellar/vault }\n---\nA hall.\n");
+        w("objects/lever.md", "---\nid: lever\ntitle: Lever\ntype: object\nobject_type: x\nactions:\n  pull: { chapter: after }\n---\nA lever.\n");
+        w("cellar/_index.md", "---\ntitle: Cellar\n---\n");
+        w("cellar/chapters/01-flooded.md", "---\ntitle: Flooded\n---\n");
+        w("cellar/vault.md", "---\nid: cellar/vault\ntitle: Vault\ntype: location\nobjects: [valve]\nconnections: { up: hall }\n---\nA vault.\n");
+        w("cellar/objects/valve.md", "---\nid: valve\ntitle: Valve\ntype: object\nobject_type: x\nactions:\n  turn: { chapter: flooded }\n---\nA valve.\n");
+        let mut console = Console::open(dir.path(), Mode::Play).unwrap();
+        for line in ["pull lever", "down", "turn valve"] {
+            console.handle(line);
+        }
+        let both = console.t("chapter_scoped", &[("chapters", "after"), ("scope", "cellar"), ("name", "flooded")]);
+        assert!(console.status(false).left.contains(&both), "{}", console.status(false).left);
+        console.handle("up");
+        let left = console.status(false).left;
+        assert!(left.contains(&console.t("bar_chapter", &[("chapter", "after")])) && !left.contains("flooded"), "{}", left);
     }
 
     fn texts(rows: &[Row]) -> Vec<String> {
