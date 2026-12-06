@@ -40,7 +40,7 @@ What drafting it found. Engine bugs are in `BUGS.md` (nine, dated 2026-12-05); t
 4. **Script states need files.** A dial's `become("cog")` fails unless a file or `becomes:` names `cog`, so the dial template is a bundle of four empty state files. Names in `become()` could count, as `becomes:` does.
 5. **Nothing ends.** The Green Room says the game is over, but play goes on, and the cleanup still fires there. The losing state leaves the room's things listed in the grey. This is the endings example `design/ENGINE_IMPROVEMENTS.md` › Endings asked for.
 6. **Styles aren't read yet.** `style: wry-adventure` in `world/index.md` warns as unknown (REQ-CON-18), and a style lives in one world. Bruce wants styles reused across worlds and by Claude sessions, so a built-in set is proposed (`PLAN.md` › Phase 9).
-7. **World transcripts don't run.** The transcript runner reads only `tests/transcripts/` and fixture worlds, so the walkthrough is a record, not a test yet.
+7. ~~**World transcripts don't run.**~~ Settled by the console coder in 33bcc80: `cargo test --test transcripts -- --ignored` runs each world walkthrough, kept out of the default run since Bruce revises the world (REQ-CON-9).
 
 ## Open questions
 
