@@ -728,7 +728,11 @@ fn links_and_tags(spans: Vec<Span>, links: Resolver, code: bool) -> Vec<Span> {
                     let alias = inner.split_once('|').map(|(_, a)| a.trim().to_string());
                     let name = link_target(&format!("[[{}]]", inner));
                     let found = links(&name);
-                    let text = alias.or_else(|| found.as_ref().map(|(_, _, t)| t.clone())).unwrap_or_else(|| name.clone());
+                    // The text as written, as Obsidian shows it (principle 9):
+                    // the alias, else the link itself without a heading or `.md`.
+                    let written = inner.split(['|', '#']).next().unwrap_or("").trim();
+                    let written = written.strip_suffix(".md").unwrap_or(written);
+                    let text = alias.unwrap_or_else(|| if written.is_empty() { name.clone() } else { written.to_string() });
                     let style = Style {
                         missing: found.is_none(),
                         link: Some(Link { name, target: found.map(|(k, id, _)| (k, id)) }),
@@ -929,13 +933,14 @@ You can go north or down.";
         assert!(para.spans.iter().any(|s| s.text == "heavy" && s.style.strong));
         assert!(para.spans.iter().any(|s| s.text == "old" && s.style.emphasis));
         let lever: Vec<&Span> = para.spans.iter().filter(|s| s.style.link.as_ref().map_or(false, |l| l.target.is_some())).collect();
-        assert_eq!(lever.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["Iron lever", "the lever"]);
+        // A link reads as written, not as the thing's title.
+        assert_eq!(lever.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["lever", "the lever"]);
         assert!(para.spans.iter().any(|s| s.text == "a ghost" && s.style.missing));
         assert!(para.spans.iter().any(|s| s.text == "secret" && s.style.tag));
         assert!(para.spans.iter().any(|s| s.text == "code" && s.style.code));
         assert_eq!(
             r.to_plain(),
-            "The vault\n\nA heavy door and an old Iron lever, or the lever, or a ghost.\nSee secret and code.\n\n- one\n- two\n  - deeper\n\n  Said the guard.\n\n<!-- note to self -->"
+            "The vault\n\nA heavy door and an old lever, or the lever, or a ghost.\nSee secret and code.\n\n- one\n- two\n  - deeper\n\n  Said the guard.\n\n<!-- note to self -->"
         );
         assert_eq!(prose_tags(text), ["secret"]);
         assert_eq!(prose_links(text), ["lever", "objects/lever", "gone"]);

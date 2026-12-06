@@ -79,3 +79,4 @@ inherits: index	src/console/full_edit.rs: the frontmatter key a state file carri
 a script's reason	src/engines/world_engine.rs: a validation message or part of one; tooling, Phase 11
 an engine outcome	src/engines/world_engine.rs: a validation message or part of one; tooling, Phase 11
 the engine	src/engines/world_engine.rs: a validation message or part of one; tooling, Phase 11
+game time needs `start_time` and `minutes_per_turn` in world/index.md	src/engines/variables.rs: a validation message or part of one; tooling, Phase 11

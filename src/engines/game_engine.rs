@@ -1179,13 +1179,9 @@ impl GameEngine {
                 *v = set.clone();
             }
         }
-        let held = state
-            .held
-            .get(id)
-            .into_iter()
-            .flatten()
-            .map(|h| self.script_view(world, state, EntityKind::Object, h))
-            .collect();
+        // What it holds, as written and as kept in play, seen or not: a
+        // script reaches what its thing owns (`design/SECTIONS.md` › Scripts).
+        let held = self.held_by(world, state, id).iter().map(|h| self.script_view(world, state, EntityKind::Object, h)).collect();
         super::scripts::thing_map(id, &title, current.as_deref(), &vars, held)
     }
 
@@ -1194,23 +1190,27 @@ impl GameEngine {
     fn run_script(
         &self,
         world: &WorldEngine,
-        state: &mut PlayState,
+        live: &mut PlayState,
         thing: &crate::engines::bundles::Thing,
         verb: &str,
         used: Option<&(EntityKind, String)>,
-        changes: &mut Vec<Change>,
+        applied: &mut Vec<Change>,
     ) -> std::result::Result<Outcome, String> {
         use super::scripts::{ScriptChange, ScriptResult};
         let ast = super::scripts::compile(&thing.scripts)?.ok_or("it has no script")?;
-        let this = self.script_view(world, state, thing.kind, &thing.id);
+        let this = self.script_view(world, live, thing.kind, &thing.id);
         let mut turn = rhai::Map::new();
         turn.insert("verb".into(), verb.into());
-        turn.insert("used".into(), used.map_or(rhai::Dynamic::UNIT, |(k, id)| rhai::Dynamic::from_map(self.script_view(world, state, *k, id))));
+        turn.insert("used".into(), used.map_or(rhai::Dynamic::UNIT, |(k, id)| rhai::Dynamic::from_map(self.script_view(world, live, *k, id))));
         let result = super::scripts::run(&ast, verb, this, turn)?;
         let list = match result {
             ScriptResult::Reason(why) => return Ok(Outcome(why)),
             ScriptResult::Changes(list) => list,
         };
+        // Applied to a copy, so a script that fails partway changes nothing.
+        let mut trial = live.clone();
+        let mut made: Vec<Change> = Vec::new();
+        let (state, changes) = (&mut trial, &mut made);
         let mut outcome = Outcome("no-action".into());
         for change in list {
             match change {
@@ -1229,7 +1229,7 @@ impl GameEngine {
                     changes.push(Change::Kept { object: id, by: thing.id.clone() });
                 }
                 ScriptChange::Change { id, state: to } => {
-                    if !connected(world, thing, &id) {
+                    if !connected(world, thing, &id) && !self.held_by(world, state, &thing.id).contains(&id) {
                         return Err(format!("change(`{}`): it isn't connected; add `connects: [{}]`", id, id));
                     }
                     let other = world.thing_by_id(&id).map_err(|e| e.to_string())?;
@@ -1239,6 +1239,8 @@ impl GameEngine {
                 }
             }
         }
+        *live = trial;
+        applied.extend(made);
         Ok(outcome)
     }
 
@@ -1326,6 +1328,15 @@ impl GameEngine {
     /// what's been taken from it or kept elsewhere, plus what it has kept
     /// in play (`keep()`), each as play shows it.
     pub(crate) fn contents(&self, world: &WorldEngine, state: &PlayState, holder: &str) -> Vec<String> {
+        let mut out = self.held_by(world, state, holder);
+        out.retain(|id| shown(world, state, EntityKind::Object, id));
+        out
+    }
+
+    /// What `holder` holds in this game, seen or not: what its current
+    /// version lists in `objects:`, less what's been taken or kept
+    /// elsewhere, then what it has kept in play.
+    pub(crate) fn held_by(&self, world: &WorldEngine, state: &PlayState, holder: &str) -> Vec<String> {
         let kept_elsewhere = |id: &str| state.held.iter().any(|(h, l)| h != holder && l.iter().any(|x| x == id));
         let mut out: Vec<String> = world
             .object_at(holder, At::play(state))
@@ -1339,7 +1350,6 @@ impl GameEngine {
                 out.push(id.clone());
             }
         }
-        out.retain(|id| shown(world, state, EntityKind::Object, id));
         out
     }
 
@@ -2199,7 +2209,7 @@ mod tests {
         let game = GameEngine::new();
         let mut state = game.start(&world, "castle/hall").unwrap();
         let look = game.act(&world, &mut state, &PlayAction::Look).text;
-        assert!(look.contains("A long hall. The King Aldric sits by the well. royal\n\nA door to castle/nowhere."), "{}", look);
+        assert!(look.contains("A long hall. The king sits by the well. royal\n\nA door to castle/nowhere."), "{}", look);
         let warnings = world.current_warnings();
         // A link to nothing is not written yet, not a warning (REQ-ENG-55).
         assert!(!warnings.iter().any(|w| w.contains("castle/nowhere")), "{:?}", warnings);
@@ -2394,6 +2404,50 @@ mod tests {
         old.chapter = old.scoped.pop();
         assert!(old.reconcile(&world).is_empty());
         assert!(old.chapter.is_none() && old.scoped.len() == 1);
+    }
+
+    #[test]
+    fn a_script_sees_what_its_thing_holds_and_fails_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let w = |rel: &str, text: &str| {
+            let p = dir.path().join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(&p, text).unwrap();
+        };
+        w("world/index.md", "---\ntype: world\ntitle: Box\nstart: room\nstart_time: \"09:00\"\nminutes_per_turn: 1\n---\n");
+        w("world/story.md", "---\ntype: story\nvars: { read: false }\n---\n");
+        w("room.md", "---\nid: room\ntitle: Room\ntype: location\nobjects: [box, note]\n---\nA room at {{ game.time }}. <!-- the bare @story.read tag; @nobody here -->\n");
+        w("objects/note.md", "---\nid: note\ntitle: Note\ntype: object\nobject_type: x\nactions:\n  read: { sets: { story.read: true } }\n---\nA note.\n\n## When: #read @story.read\nYou read it.\n");
+        w("objects/box/index.md", "---\nid: box\ntitle: Box\ntype: object\nobject_type: x\nstate: shut\nobjects: [dial, key]\n---\nA box.\n");
+        w("objects/box/shut.md", "---\ninherits: index\n---\n");
+        w("objects/box/open.md", "---\ninherits: index\n---\n");
+        w("objects/box/actions.rhai", "fn open(box, turn) {\n    if box.held.len() != 2 { return \"blind\"; }\n    [become(\"open\"), change(\"key\", \"loose\")]\n}\nfn smash(box, turn) {\n    [become(\"open\"), change(\"key\", \"nowhere\")]\n}\n");
+        w("objects/dial.md", "---\nid: dial\ntitle: Dial\ntype: object\nobject_type: x\n---\nA dial.\n");
+        w("objects/key/index.md", "---\nid: key\ntitle: Key\ntype: object\nobject_type: x\nstate: inside\n---\nA key.\n");
+        w("objects/key/inside.md", "---\ninherits: index\nvisibility: hidden\n---\n");
+        w("objects/key/loose.md", "---\ninherits: index\n---\n");
+        let mut world = WorldEngine::new();
+        world.load_world(dir.path()).unwrap();
+        // Game time is declared once the world sets it, and a comment's
+        // `@name` is no mention.
+        let validation = world.validation(false);
+        assert!(validation.warnings.iter().all(|w| !w.contains("game.time")), "{:?}", validation.warnings);
+        assert!(validation.not_written.is_empty(), "{:?}", validation.not_written);
+        let game = GameEngine::new();
+        let mut state = game.start(&world, "room").unwrap();
+        let use_ = |state: &mut PlayState, verb: &str, noun: &str| game.act(&world, state, &PlayAction::Use { verb: verb.into(), noun: noun.into(), with: None });
+        // A bare value tag holds while `sets:` has made it true (`yes`).
+        assert_eq!(use_(&mut state, "read", "note").text, "You read it.");
+        // A failing script changes nothing, not even its `become`.
+        let failed = use_(&mut state, "smash", "box");
+        assert!(failed.note.is_some(), "{:?}", failed);
+        assert_eq!(state.state_of("object", "box"), None);
+        // The script sees both held things, including the hidden key, and
+        // may change the key it holds with no `connects:`.
+        let opened = use_(&mut state, "open", "box");
+        assert!(opened.note.is_none(), "{:?}", opened);
+        assert_eq!(state.state_of("object", "box"), Some("open"));
+        assert_eq!(state.state_of("object", "key"), Some("loose"));
     }
 
     #[test]

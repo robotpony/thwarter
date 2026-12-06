@@ -2358,7 +2358,11 @@ mod tests {
         assert_eq!(engine.objects.len(), 0, "a set is never a thing");
         let q = |folder: &str, template: Option<&str>| engine.questions_for(Path::new(folder), template, "object").map(|s| s.questions[0].text.clone());
         assert_eq!(q("castle", Some("lantern")).as_deref(), Some("How bright?"));
-        assert_eq!(q("castle/keep", None).as_deref(), Some("Is it castle-made?"));
+        // The castle's object set cascades over the built-in one: its own
+        // heading is asked after the built-in questions.
+        let keep = engine.questions_for(Path::new("castle/keep"), None, "object").unwrap();
+        assert_eq!(keep.questions[0].text, "Where does it start?");
+        assert_eq!(keep.questions.last().unwrap().text, "Is it castle-made?");
         assert_eq!(q("forest", None).as_deref(), Some("Where does it start?"), "the built-in");
         let problems = engine.current_problems(false);
         assert!(problems.iter().any(|p| p.contains("questions/index.md: a file in questions/ is a question set, so it needs `type: questions`")), "{:?}", problems);

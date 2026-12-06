@@ -6,14 +6,7 @@ Keep the `## Open` and `## Fixed` headings as they are. Space Command's task par
 
 ## Open
 
-- [ ] **A true value reads as "yes", so a bare value tag never matches**: after `sets: { story.read-note: true }`, `{{ story.read-note }}` shows `yes`, and `## When: #ask @lockbox @story.read-note` never matches, since `value_tag` compares with `true` (`src/engines/turn.rs:279`). `@story.read-note:yes` works. Found writing `authors/mx/escape-room/npcs/duck.md`, which works around it (2026-12-05) [coder]
-- [ ] **A script's `held` leaves out what a thing holds in `objects:`**: the lockbox holds three dials in its frontmatter, but its `open` script sees `held=[]`, because `script_view` reads only things kept in play (`src/engines/game_engine.rs:1182`). `design/SECTIONS.md` › Scripts says a script reaches the things its thing holds. Any code opens `escape-room`'s lockbox until this is fixed (2026-12-05) [coder]
-- [ ] **A script that fails partway still applies its `become`**: the lockbox's `[become("open"), change("brass-key", "loose")]` failed on the `change`, yet the lockbox moved to `open` and the reply was its `#open #no-action` line. A failed script should change nothing (2026-12-05, same world) [coder]
-- [ ] **`change()` asks for `connects:` to reach a thing the script's thing holds**: "lockbox's `open` script: change(`brass-key`): it isn't connected", though the lockbox holds the key. Holding should be enough, as `design/SECTIONS.md` › Scripts says (2026-12-05) [coder]
 - [ ] **A state named like its action shows the action's reply as its description**: in `objects/lockbox/open.md`, `## When: #open` ("The lid springs up…") is shown by `x lockbox`, because `#open` is both the action and the state. REQ-CF-35 didn't warn, and the built-in `locked-door/open.md` uses the same pattern. A section whose tag is an action the thing has should be a reply only. `escape-room` renamed the state `unlocked` (2026-12-05) [coder]
-- [ ] **A link shows a thing's title capitalized mid-sentence**: `A [[desk]] sits against the west wall` plays as "A Desk sits…", while lists say "a desk". Obsidian shows the written text (principle 9), so `[[desk]]` should read "desk"; `[[duck|rubber duck]]` already works (2026-12-05) [coder]
-- [ ] **`validate` says `{{ game.time }}` isn't declared in a world with game time**: "`{{ game.time }}` isn't declared: the game has only turn and score", though `world/index.md` sets `start_time` and play shows the time (`authors/mx/escape-room/objects/wall-clock.md`, 2026-12-05) [coder]
-- [ ] **An `@name` inside an author comment counts as a link**: `<!-- … the bare @story.read-note never matches -->` made `validate` list "story (object)" as not written yet. Comments are hidden in play, so `validate` should skip them too (2026-12-05) [coder]
 - [ ] **`validate` doesn't warn about a heading tag that can never be true**: `design/SECTIONS.md` › States specifies it, but `## When: #wallpaper.peeled` in the test world's hallway passes with no warning and never shows. It should warn, and suggest `@wallpaper:peeled` when the tag is a thing's id and one of its states joined by a dot (found 2026-11-25) [coder]
 - [ ] **A ```rhai block below a `## When:` heading is dropped silently**: the script runs only from above the first heading (`layers.rs` › `take_script` sees the description alone), so a block written after a section never runs, and `validate` passes. It should either count anywhere in the file or warn (found 2026-11-25 writing `design/CONTENT_FORMAT.md` › Adding a verb to an object) [coder]
 - [ ] **`#refused` and `#acted` can't be told apart by verb**: `## When: #spin #refused` never matches, only a bare `## When: #refused`, so a thing with two verbs gated by `requires:` gives both the same refusal. `## When: #take #immovable` names its verb, so these should too (found 2026-11-25, same place) [coder]
@@ -22,6 +15,13 @@ Keep the `## Open` and `## Fixed` headings as they are. Space Command's task par
 
 ## Fixed
 
+- 2026-12-05 (0.107.0): a bare value tag (`@story.read-note`) holds while the value is true, written `yes` by `sets:` or `true` by `vars:`.
+- 2026-12-05 (0.107.0): a script's `held` includes what its thing holds in `objects:`, seen or not, beside what it kept in play.
+- 2026-12-05 (0.107.0): a script that fails partway changes nothing; its changes apply only when every one succeeds.
+- 2026-12-05 (0.107.0): `change()` reaches a thing its script's thing holds, with no `connects:`.
+- 2026-12-05 (0.107.0): a link reads as written, `[[desk]]` as "desk", as Obsidian shows it, not as the thing's title.
+- 2026-12-05 (0.107.0): `{{ game.time }}` and `{{ game.day }}` are declared when `world/index.md` sets game time.
+- 2026-12-05 (0.107.0): an `@name` inside an author comment isn't a mention, so `validate` doesn't list it as not written.
 - 2026-12-05 (0.106.3): the console's opening line says how many warnings there are and that `/validate` lists them, without guessing they're about exits.
 - 2026-11-25 (0.101.2): `/state rename` rewrites a `becomes:` in another state file, and `/state delete` names the file it's in.
 - 2026-11-25 (0.96.0): `/action` from a state on a thing with no `state:` asks whether it starts there, so the action can run; `any` makes an action for every state.

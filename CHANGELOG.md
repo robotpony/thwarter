@@ -73,6 +73,17 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.107.0 (2026-12-05)
+
+### Changed
+
+- Question sets of the same name cascade by heading (REQ-CF-32, REQ-ENG-48; Bruce, 2026-12-05): a nearer set's question replaces a farther set's with the same heading, in its place, and a heading only the nearer set has is asked after the others, so a world can change one built-in question without copying the rest. A built-in question a world's root set replaces doesn't warn.
+- A link in prose reads as written, `[[desk]]` as "desk", as Obsidian shows it, instead of as the thing's title. `escape-room`'s walkthrough is re-blessed for it.
+
+### Fixed
+
+- The escape room's engine bugs (`BUGS.md` › Fixed, 2026-12-05): a bare value tag holds while `sets:` has made the value `yes`; a script's `held` includes what its thing holds in `objects:`; a script that fails partway changes nothing; `change()` reaches a thing the script's thing holds; `{{ game.time }}` is declared when the world sets game time; an `@name` in an author comment isn't a mention. `escape-room/npcs/duck.md` drops its `:yes` workaround.
+
 ## 0.106.3 (2026-12-05)
 
 ### Fixed

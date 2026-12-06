@@ -279,12 +279,20 @@ impl GameEngine {
     /// with no dot is a thing, which the turn's tags answer instead.
     pub(crate) fn value_tag(&self, world: &WorldEngine, state: &PlayState, tag: &str) -> bool {
         let Some(name) = tag.strip_prefix('@') else { return false };
-        let (name, want) = name.split_once(':').unwrap_or((name, "true"));
+        let (name, want) = match name.split_once(':') {
+            Some((n, v)) => (n, Some(v)),
+            None => (name, None),
+        };
         if crate::engines::variables::split(name).is_none() {
             return false;
         }
         let scope = crate::engines::variables::Scope { at: crate::engines::At::play(state), this: None, here: None };
-        world.variable(name, &scope).is_some_and(|v| v == want)
+        // A bare tag holds while the value is true, which `sets:` writes as
+        // `yes` and `vars:` as `true`.
+        world.variable(name, &scope).is_some_and(|v| match want {
+            Some(want) => v == want,
+            None => v == "true" || v == "yes",
+        })
     }
 
     /// A thing's current state in play.

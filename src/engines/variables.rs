@@ -219,7 +219,8 @@ impl WorldEngine {
             return Some("needs a level, like `story.` or `player.`".to_string());
         };
         let ok = match level {
-            "game" => GAME_VALUES.contains(&key),
+            // Game time, when the world sets it (REQ-ENG-68).
+            "game" => GAME_VALUES.contains(&key) || (matches!(key, "time" | "day") && self.world().start_time.is_some() && self.world().minutes_per_turn.is_some()),
             "turn" => TURN_VALUES.contains(&key),
             "story" => STORY_VALUES.contains(&key) || self.world().story.contains_key(key),
             "player" => PLAYER_VALUES.contains(&key) || self.world().player.as_ref().map_or(false, |p| p.vars.contains_key(key)),
@@ -243,6 +244,7 @@ impl WorldEngine {
             return None;
         }
         Some(match level {
+            "game" if matches!(key, "time" | "day") => "game time needs `start_time` and `minutes_per_turn` in world/index.md".to_string(),
             "game" => format!("the game has only {}", GAME_VALUES.join(" and ")),
             "story" => "story values are declared in world/story.md's `vars:`".to_string(),
             "player" => "player values are declared in world/player.md's `vars:`".to_string(),
@@ -315,6 +317,12 @@ pub fn mentions(text: &str) -> Vec<(std::ops::Range<usize>, String)> {
     let id_char = |c: u8| c.is_ascii_alphanumeric() || c == b'-' || c == b'_' || c == b'/';
     let mut i = 0;
     while i < bytes.len() {
+        // An author comment is never shown, so nothing in it is a mention;
+        // an unclosed one runs to the end, as in HTML.
+        if !in_code && bytes[i..].starts_with(b"<!--") {
+            i = bytes[i + 4..].windows(3).position(|w| w == b"-->").map_or(bytes.len(), |e| i + 4 + e + 3);
+            continue;
+        }
         match bytes[i] {
             b'`' => in_code = !in_code,
             b'@' if !in_code && (i == 0 || !(id_char(bytes[i - 1]) || bytes[i - 1] == b'.' || bytes[i - 1] == b'@')) => {

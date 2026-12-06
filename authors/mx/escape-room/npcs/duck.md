@@ -17,9 +17,7 @@ The duck regards you patiently. You get the feeling you could explain your probl
 ## When: #ask @lockbox
 The duck says nothing, being a duck. It looks at the lockbox, then at you, then at the lockbox again, the way a teacher looks at a sum on the board.
 
-<!-- `:yes` works around BUGS.md: a true value reads as "yes", so the bare
-value tag never matches. Drop `:yes` once that's fixed. -->
-## When: #ask @lockbox @story.read-note:yes
+## When: #ask @lockbox @story.read-note
 The duck read the note over your shoulder, and did not care for "Don't tell the duck". It turns its back on you. Its gaze drifts, very pointedly, to the moon on the third dial.
 
 ## When: #ask #getting-out

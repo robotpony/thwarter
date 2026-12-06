@@ -46,7 +46,7 @@ The sample world is `escape-room`, the first test world (Bruce, 2026-12-03): the
 - [ ] Write `escape-room`: questions first, then a draft for Bruce to revise; drafted 2026-12-05, waiting on Bruce's revision [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
 - [x] A transcript that plays it through, run as a test: `authors/mx/escape-room/transcripts/walkthrough.txt`, run on request with `cargo test --test transcripts -- --ignored` (33bcc80) [console] (REQ-CON-9)
 - [ ] Decide what `escape-room` found: doors listed twice, a door's Here by side, typed codes, script states [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
-- [ ] Questions cascade by heading: a nearer set replaces a farther set's question of the same heading [coder] (REQ-CF-32)
+- [x] Questions cascade by heading: a nearer set replaces a farther set's question of the same heading [coder] (REQ-CF-32)
 - [x] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
