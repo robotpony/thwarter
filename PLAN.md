@@ -43,8 +43,10 @@ Done when a locked-door puzzle plays from both sides.
 The sample world is `escape-room`, the first test world (Bruce, 2026-12-03): the commander asks Bruce its questions, drafts it, and Bruce revises it, growing the engine and tooling as it needs. Done when it plays start to finish and has a transcript test.
 
 - [x] Done (squashed): 19 items, the test world restarted and every playtest ask so far: `where`, `enter`, `look <direction>`, typo suggestions, `/list`, `/map` of the whole world, bare command names, prose room views, door states, `drop`, `give`, `talk`, `ask`, `take all`, `wait`, `again`, `it` and the story verbs, to 0.90.0; the full list is `git show a33296b:PLAN.md`, and the story verbs are in `git show c485a58:PLAN.md`.
-- [ ] Write `escape-room`: questions first, then a draft for Bruce to revise [commander, Bruce] (`design/TEST_WORLDS.md`)
-- [ ] A transcript that plays it through [console] (REQ-CON-9)
+- [ ] Write `escape-room`: questions first, then a draft for Bruce to revise; drafted 2026-12-05, waiting on Bruce's revision [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
+- [ ] A transcript that plays it through, run as a test: recorded in `authors/mx/escape-room/transcripts/walkthrough.txt`, not yet run by the runner [console] (REQ-CON-9)
+- [ ] Decide what `escape-room` found: doors listed twice, a door's Here by side, typed codes, script states [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
+- [ ] Questions cascade by heading: a nearer set replaces a farther set's question of the same heading [coder] (REQ-CF-32)
 - [x] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)
 - [ ] Review the built-in question content with Bruce, as the sample world uses it [commander, Bruce]
 - [x] Decide principles 7, 11 and 12 and the rule for edits outside the console (Bruce, 2026-12-03)
@@ -78,7 +80,7 @@ AI tools for prose in edit mode, through a local Ollama first. Done when an auth
 - [ ] Rewrite a room and write one from an outline [console] (REQ-LLM-16 to 19)
 - [ ] Draw, with inline images and the viewer fallback [console, coder] (REQ-LLM-20, 28, 29)
 - [ ] Review, rewrite, flesh out and apply a style [console] (REQ-CON-13 to 17)
-- [ ] Styles as files in `world/styles/` [console, coder] (REQ-CON-18)
+- [ ] Styles as files in `world/styles/`, plus built-in styles any world can name, `wry-adventure` first [console, coder] (REQ-CON-18; `design/TEST_WORLDS.md` › escape-room, 6)
 - [ ] Turning helpers on per world, with the service and model shown [console] (REQ-LLM-1, 4)
 
 ## Phase 10 · Authors and sharing

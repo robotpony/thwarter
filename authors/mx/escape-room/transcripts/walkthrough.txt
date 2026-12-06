@@ -1,0 +1,93 @@
+# world: authors/mx/escape-room
+# mode: play
+
+Playing Escape Room (authors/mx/escape-room). Type /help for commands.
+3 warning(s), such as exits to rooms not written yet. /validate lists them.
+
+You are in the Demo Room, the first room of the first world anyone makes. It was meant to be a tutorial. Someone has left the lights on and the tutorial off.
+
+A door marked EXIT stands in the east wall, with the smug air of a door that has never once been opened. A rubber duck sits on the corner of the desk, watching you debug. A Desk sits against the west wall, looking busy. A large Sign hangs on the north wall, shouting WELCOME at nobody in particular. A wall clock ticks above the door, with a notice taped beneath it. A steel Lockbox squats in the middle of the floor, with three dials on its lid.
+
+There's a manual in the desk, a sticker on the sign, and a first dial, a second dial, and a third dial on the lockbox.
+
+You can go east through an exit door.
+> x clock
+The clock says 09:24, day 1. A typed notice is taped below it: "UNTITLED WORLDS ARE CLEANED UP AFTER 48 HOURS. HAVE A NICE DAY."
+> x desk
+A desk of the kind that comes flat-packed with one screw missing. It has a drawer, which it seems proud of.
+There's a manual in the desk.
+> take manual
+You take the manual.
+> read manual
+Chapter one is called "Stuck?" and is one line long: "Search the room. Some things are faint, and only show themselves to people who look." The rest of the book is about something called frontmatter, and you decide to save it for later.
+> search
+You search carefully and find the sticky note.
+> read note
+In a hurried hand: "LOCKBOX. First dial is the cog. Don't tell the duck. — D."
+> talk to duck
+The duck regards you patiently. You get the feeling you could explain your problem to it, and that this would help.
+
+  1. The lockbox
+  2. Getting out
+  3. The duck
+
+Pick a topic by its number or name.
+> 1
+The duck read the note over your shoulder, and did not care for "Don't tell the duck". It turns its back on you. Its gaze drifts, very pointedly, to the moon on the third dial.
+> x sign
+A large painted sign that says WELCOME TO YOUR FIRST WORLD! A sticker reading UNDER CONSTRUCTION has been slapped across the bottom half, covering whatever came next.
+There's a sticker on the sign.
+> peel sticker
+The sticker comes away with a long, satisfying rip. You roll it into a ball, and it disappears into the place where all peeled stickers go.
+> turn first dial
+Click. The cog.
+> x first dial
+A brass dial with four symbols round its edge: a cog, a star, a moon and a quill. It points at the cog.
+> turn second dial
+Click. The cog.
+> turn second dial
+Click. The star.
+> turn third dial
+Click. The cog.
+> turn third dial
+Click. The star.
+> turn third dial
+Click. The moon.
+> open lockbox
+The lid springs up with a cheerful ping. Inside, on a bed of grey foam, lies a brass key.
+> take key
+You take the brass key.
+> unlock door with key
+The lock falls open.
+> open door
+It swings open.
+> look
+You are in the Demo Room, the first room of the first world anyone makes. It was meant to be a tutorial. Someone has left the lights on and the tutorial off.
+
+The EXIT door stands open, looking as if it always meant to. A rubber duck sits on the corner of the desk, watching you debug. A Desk sits against the west wall, looking busy. The Sign on the north wall welcomes you, and now gives advice as well. A wall clock ticks above the door, with a notice taped beneath it. The Lockbox stands open in the middle of the floor. A yellow sticky note clings to the underside of the desk.
+
+There's a first dial, a second dial, and a third dial on the lockbox and a brass key in the exit door.
+
+You can go east through an open exit door.
+> e
+You are in the Green Room, where the demo's cast waits between performances. It is green, which is more than most green rooms manage. A sofa, a kettle, and a feeling of having got away with something.
+
+You've escaped the demo. Well done. This is the end of the game, though the game doesn't know it yet.
+
+The EXIT door stands open, looking as if it always meant to. A Noticeboard hangs by the kettle, headed NOTES FOR AUTHORS.
+
+There's a brass key in the exit door.
+
+You can go west through an open exit door.
+> x noticeboard
+A cork noticeboard headed NOTES FOR AUTHORS, covered in index cards:
+
+- The note under the desk was faint (visibility: faint), so only search finds it. See objects/sticky-note.md.
+- Reading it set a value, story.read-note, and the duck's answer about the lockbox is a section headed ## When: #ask @lockbox @story.read-note.
+- The sign changed state when the sticker came off, and its sentence in the room is its own ## Here section, so the room's file never mentions it.
+- The three dials share one template (templates/dial/), and the lockbox checks them with a short Rhai script (objects/lockbox/actions.rhai).
+- The EXIT door is the built-in locked-door, with vars: { key: brass-key }.
+- The voice overhead is a clock: world/cleanup/, one state per warning.
+- This world's prose follows a style, world/styles/wry-adventure.md.
+> /quit
+Bye.

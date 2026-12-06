@@ -1,0 +1,11 @@
+# Tool and play settings. The world's title, starting room and clock are in
+# world/index.md.
+
+[settings]
+default_map_style = "ascii"
+
+# Other words for this world's verbs.
+[verbs]
+rotate = "turn"
+twist = "turn"
+spin = "turn"

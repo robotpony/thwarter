@@ -1,0 +1,4 @@
+---
+inherits: index
+visibility: hidden
+---
