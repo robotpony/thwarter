@@ -73,6 +73,16 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 - `design/ARCHITECTURE.md` › Next steps, moved to `PLAN.md`. Recover with `git show 884ae96:design/ARCHITECTURE.md`.
 - The notes at the top of `TESTING.md` and the testing plan explaining what their earlier versions got wrong. That history is under 0.1.0 below.
 
+## 0.106.3 (2026-12-05)
+
+### Fixed
+
+- The console's opening line no longer says a world's warnings are "such as exits to rooms not written yet"; it gives the count and points to `/validate`.
+
+### Added
+
+- `cargo test --test transcripts -- --ignored` plays each world walkthrough listed in `tests/transcripts.rs` (the escape room's first), kept out of the default run while its prose changes (REQ-CON-9). REQ-CON-18 says where a style is found: `world/styles/` first, then built-ins.
+
 ## 0.106.2 (2026-12-03)
 
 ### Changed

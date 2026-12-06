@@ -44,7 +44,7 @@ The sample world is `escape-room`, the first test world (Bruce, 2026-12-03): the
 
 - [x] Done (squashed): 19 items, the test world restarted and every playtest ask so far: `where`, `enter`, `look <direction>`, typo suggestions, `/list`, `/map` of the whole world, bare command names, prose room views, door states, `drop`, `give`, `talk`, `ask`, `take all`, `wait`, `again`, `it` and the story verbs, to 0.90.0; the full list is `git show a33296b:PLAN.md`, and the story verbs are in `git show c485a58:PLAN.md`.
 - [ ] Write `escape-room`: questions first, then a draft for Bruce to revise; drafted 2026-12-05, waiting on Bruce's revision [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
-- [ ] A transcript that plays it through, run as a test: recorded in `authors/mx/escape-room/transcripts/walkthrough.txt`, not yet run by the runner [console] (REQ-CON-9)
+- [x] A transcript that plays it through, run as a test: recorded in `authors/mx/escape-room/transcripts/walkthrough.txt`, not yet run by the runner [console] (REQ-CON-9)
 - [ ] Decide what `escape-room` found: doors listed twice, a door's Here by side, typed codes, script states [commander, Bruce] (`design/TEST_WORLDS.md` › escape-room)
 - [ ] Questions cascade by heading: a nearer set replaces a farther set's question of the same heading [coder] (REQ-CF-32)
 - [x] A chapter scoped to an area applies together with the story's chapter, nearer in the cascade [coder] (`design/STATES.md` › Chapters)

@@ -2,7 +2,7 @@
 # mode: play
 # copy: yes
 Playing Here World (tests/worlds/here). Type /help for commands.
-1 warning(s), such as exits to rooms not written yet. /validate lists them.
+1 warning(s). /validate lists them.
 
 A narrow parlour that smells of dust.
 

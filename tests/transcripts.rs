@@ -100,23 +100,50 @@ fn copy_world(from: &Path) -> tempfile::TempDir {
     dir
 }
 
+/// Game saves (`/save`) go to one temp folder for the whole binary, never
+/// the real state folder, and the author is the machine user
+/// (REQ-CON-34), fixed so transcripts read the same on every machine.
+/// Both tests set the same values, once.
+fn setup() {
+    static STATE: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
+    STATE.get_or_init(|| {
+        let state = tempfile::tempdir().expect("temp dir");
+        std::env::set_var("THWART_USER", "author");
+        std::env::set_var("XDG_STATE_HOME", state.path());
+        state
+    });
+}
+
 #[test]
 fn transcripts() {
-    // Game saves (`/save`) go to a temp folder, never the real state folder.
-    // Safe here: this is the only test in this binary.
-    let state = tempfile::tempdir().expect("temp dir");
-    // The author is the machine user (REQ-CON-34); fix it so transcripts
-    // read the same on every machine.
-    std::env::set_var("THWART_USER", "author");
-    std::env::set_var("XDG_STATE_HOME", state.path());
+    run_dir(DIR);
+}
+
+/// A world's own walkthroughs, which follow its prose while Bruce still
+/// revises it, so they run only when asked:
+/// `cargo test --test transcripts -- --ignored` (REQ-CON-9). Once a world
+/// settles, its walkthrough can move into `tests/transcripts/` with a
+/// fixture copy of the world.
+#[test]
+#[ignore]
+fn world_walkthroughs() {
+    for dir in WORLD_WALKTHROUGHS {
+        run_dir(dir);
+    }
+}
+
+const WORLD_WALKTHROUGHS: &[&str] = &["authors/mx/escape-room/transcripts"];
+
+fn run_dir(dir: &str) {
+    setup();
     let bless = std::env::var_os("THWART_BLESS").is_some();
-    let mut paths: Vec<PathBuf> = fs::read_dir(DIR)
-        .expect("tests/transcripts exists")
+    let mut paths: Vec<PathBuf> = fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("{}: {}", dir, e))
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("txt"))
         .collect();
     paths.sort();
-    assert!(!paths.is_empty(), "no transcripts in {}", DIR);
+    assert!(!paths.is_empty(), "no transcripts in {}", dir);
 
     let mut failures = Vec::new();
     for path in &paths {

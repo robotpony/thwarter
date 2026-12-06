@@ -14,7 +14,6 @@ Keep the `## Open` and `## Fixed` headings as they are. Space Command's task par
 - [ ] **A link shows a thing's title capitalized mid-sentence**: `A [[desk]] sits against the west wall` plays as "A Desk sits…", while lists say "a desk". Obsidian shows the written text (principle 9), so `[[desk]]` should read "desk"; `[[duck|rubber duck]]` already works (2026-12-05) [coder]
 - [ ] **`validate` says `{{ game.time }}` isn't declared in a world with game time**: "`{{ game.time }}` isn't declared: the game has only turn and score", though `world/index.md` sets `start_time` and play shows the time (`authors/mx/escape-room/objects/wall-clock.md`, 2026-12-05) [coder]
 - [ ] **An `@name` inside an author comment counts as a link**: `<!-- … the bare @story.read-note never matches -->` made `validate` list "story (object)" as not written yet. Comments are hidden in play, so `validate` should skip them too (2026-12-05) [coder]
-- [ ] **The console's opening line names a warning the world doesn't have**: "3 warning(s), such as exits to rooms not written yet" for a world whose three warnings are about `style` and `game.time` (2026-12-05) [console]
 - [ ] **`validate` doesn't warn about a heading tag that can never be true**: `design/SECTIONS.md` › States specifies it, but `## When: #wallpaper.peeled` in the test world's hallway passes with no warning and never shows. It should warn, and suggest `@wallpaper:peeled` when the tag is a thing's id and one of its states joined by a dot (found 2026-11-25) [coder]
 - [ ] **A ```rhai block below a `## When:` heading is dropped silently**: the script runs only from above the first heading (`layers.rs` › `take_script` sees the description alone), so a block written after a section never runs, and `validate` passes. It should either count anywhere in the file or warn (found 2026-11-25 writing `design/CONTENT_FORMAT.md` › Adding a verb to an object) [coder]
 - [ ] **`#refused` and `#acted` can't be told apart by verb**: `## When: #spin #refused` never matches, only a bare `## When: #refused`, so a thing with two verbs gated by `requires:` gives both the same refusal. `## When: #take #immovable` names its verb, so these should too (found 2026-11-25, same place) [coder]
@@ -23,6 +22,7 @@ Keep the `## Open` and `## Fixed` headings as they are. Space Command's task par
 
 ## Fixed
 
+- 2026-12-05 (0.106.3): the console's opening line says how many warnings there are and that `/validate` lists them, without guessing they're about exits.
 - 2026-11-25 (0.101.2): `/state rename` rewrites a `becomes:` in another state file, and `/state delete` names the file it's in.
 - 2026-11-25 (0.96.0): `/action` from a state on a thing with no `state:` asks whether it starts there, so the action can run; `any` makes an action for every state.
 - 2026-11-25 (0.96.0): the editor's quick menu hint follows the open file and shows only ⌃M, and Ctrl-M in the editor leaves edit mode's place where it was.

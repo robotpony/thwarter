@@ -1,8 +1,7 @@
 # world: authors/mx/escape-room
 # mode: play
-
 Playing Escape Room (authors/mx/escape-room). Type /help for commands.
-3 warning(s), such as exits to rooms not written yet. /validate lists them.
+3 warning(s). /validate lists them.
 
 You are in the Demo Room, the first room of the first world anyone makes. It was meant to be a tutorial. Someone has left the lights on and the tutorial off.
 

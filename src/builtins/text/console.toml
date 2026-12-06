@@ -496,7 +496,7 @@ no_handler = "/{command} has no handler in this build."
 player_room_gone = "the player's room `{room}` no longer exists (/play here from another room moves the player)"
 reload_warnings = "{count} warning(s):"
 files_dont_parse = "{count} file(s) don't parse:"
-warnings_summary = "{count} warning(s), such as exits to rooms not written yet. /validate lists them."
+warnings_summary = "{count} warning(s). /validate lists them."
 
 # Edit mode arriving somewhere, and folder listings (session.rs).
 arrival_room = "{title} (room)"

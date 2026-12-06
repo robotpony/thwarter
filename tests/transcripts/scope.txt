@@ -2,7 +2,7 @@
 # mode: edit
 # copy: yes
 Editing Tiny World (tests/worlds/tiny). Type /help for commands.
-1 warning(s), such as exits to rooms not written yet. /validate lists them.
+1 warning(s). /validate lists them.
 > /scope area
 New things go in the area's own folders, such as castle/objects/ and castle/npcs/ in castle/. The prompt shows [area].
 > /new object torch tool
