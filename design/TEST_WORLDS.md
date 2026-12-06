@@ -33,7 +33,7 @@ Bruce's answers (2026-12-05):
 - **Clock.** 48 hours of game time, counted in turns rather than real time: 24 minutes a turn, 120 turns, with warnings at 24, 8 and 2 hours left (`world/cleanup/`).
 - **Prose.** Full prose in a reusable style, the first being `wry-adventure`: brief, dry and a little absurd, like the parser games of the early 1980s (`world/styles/wry-adventure.md`).
 
-What drafting it found. Engine bugs are in `BUGS.md` (nine, dated 2026-12-05); the rest is here until Bruce decides:
+What drafting it found. Engine bugs are in `BUGS.md` (nine, dated 2026-12-05; all but the state-named-like-its-action one fixed in 53f3ba0 and 33bcc80); the rest is here until Bruce decides:
 1. **A door is listed twice.** Its `sides:` give each room's direction, and each room's `connections:` must name the door again, or `validate` warns. Should `sides:` alone make the exits?
 2. **A door's `## Here` shows from both rooms.** The open door's sentence reads the same from the Demo Room and the Green Room, so it has to suit both. Should a door's Here sentence be able to differ by side?
 3. **A code can't be typed.** `enter cog star moon` or `set dial to moon` doesn't parse, since an action takes a thing and a `with` thing, never free text. The draft uses three dials you turn. Is that enough, or should verbs take a typed word or number?

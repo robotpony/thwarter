@@ -9,7 +9,7 @@ Versions are `0.x.y` semver, pre-1.0. Sections are `### Added`, `### Changed`, `
 ### Added
 
 - `authors/mx/escape-room/`, the first test world, drafted for Bruce to revise: one room, five puzzles, a 48-hour clock counted in turns, a Green Room of notes for authors, a walkthrough transcript, and the first reusable writing style, `wry-adventure`. `design/TEST_WORLDS.md` › escape-room records Bruce's answers and what drafting it found; `BUGS.md` has nine bugs it found, dated 2026-12-05.
-- `design/CONTENT_REQUIREMENTS.md` › REQ-CF-32 and `design/CONTENT_FORMAT.md` › `type: questions`: question sets of the same name cascade by heading, so a world can change one built-in question (Bruce, 2026-12-05); not built.
+- `design/CONTENT_REQUIREMENTS.md` › REQ-CF-32 and `design/CONTENT_FORMAT.md` › `type: questions`: question sets of the same name cascade by heading, so a world can change one built-in question (Bruce, 2026-12-05); built in 53f3ba0 (0.107.0).
 - `design/MODEL_REQUIREMENTS.md` marks REQ-LLM-11, the trimmed unknown-input log, built (11c3f5b, 0.106.2); `PLAN.md` ticks the privacy item and splits out REQ-LLM-12 and 13.
 - `design/MODEL_REQUIREMENTS.md` marks REQ-LLM-1, 2 (text), 5, 8 to 10, 30, 31 and 34 built (25c17d3, 0.105.0), and `design/STATES.md` scoped chapters built (65a620f, 0.106.0).
 - Bruce's answers of 2026-12-03: a chapter scoped to an area applies together with the story's chapter, nearer in the cascade (`design/STATES.md` › Chapters); the commander drafts each test world after asking its questions, and `escape-room` is Phase 7's sample world (`design/TEST_WORLDS.md`, `PLAN.md`).
