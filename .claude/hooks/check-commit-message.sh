@@ -6,9 +6,11 @@
 # but the harness's attribution reminder asks for the trailer, so this hook
 # holds the rule whatever the reminder says.
 #
-# Source of truth: ~/.claude/skills/commander/hooks/check-commit-message.sh,
-# installed into a project's .claude/hooks/ by /commander. Fix it there, then
-# copy it out to the projects that use it.
+# Source of truth: plugins/commander/hooks/check-commit-message.sh in the
+# warped-claude repo. The commander plugin runs it on every Bash call
+# (hooks/hooks.json), and /commander:install copies it into a project's
+# .claude/hooks/ so the rule holds where the plugin isn't installed. Fix it
+# there, then copy it out to the projects that use it.
 #
 # Blocks rather than warns: the commit is refused with a reason, so Claude
 # rewrites the message and commits again. Checks the command text (-m, a
@@ -41,6 +43,7 @@ OLDIFS=$IFS
 IFS='
 '
 for f in $FILES; do
+    # shellcheck disable=SC2088  # matches a literal "~/" in the command text
     case "$f" in "~/"*) f="$HOME/${f#\~/}" ;; esac
     for base in "" "$CWD" $DIRS; do
         case "$f" in
